@@ -1,0 +1,15 @@
+# Netlify redirects for SPA routing
+# This ensures that all routes are handled by the Vue.js router
+
+# Handle all routes by serving index.html
+/*    /index.html   200
+
+# API routes for serverless functions
+/api/*  /.netlify/functions/:splat  200
+
+# Handle specific routes that might be accessed directly
+/tavern  /index.html  200
+/generator  /index.html  200
+/chat  /index.html  200
+/campaigns  /index.html  200
+/profile  /index.html  200

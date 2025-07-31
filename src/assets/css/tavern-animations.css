@@ -1,0 +1,369 @@
+/* =====================================================
+   ANIMACJE TAWERNY - WARHAMMER FANTASY GM ASSISTANT
+   ===================================================== */
+
+/* Animacja migotania świec/pochodni */
+@keyframes flicker {
+  0%, 100% { 
+    opacity: 1; 
+    filter: brightness(1) drop-shadow(0 0 5px rgba(255, 215, 0, 0.8));
+  }
+  25% { 
+    opacity: 0.8; 
+    filter: brightness(0.9) drop-shadow(0 0 3px rgba(255, 215, 0, 0.6));
+  }
+  50% { 
+    opacity: 0.9; 
+    filter: brightness(1.1) drop-shadow(0 0 7px rgba(255, 215, 0, 0.9));
+  }
+  75% { 
+    opacity: 0.85; 
+    filter: brightness(0.95) drop-shadow(0 0 4px rgba(255, 215, 0, 0.7));
+  }
+}
+
+.animate-flicker {
+  animation: flicker 2s ease-in-out infinite;
+}
+
+/* Animacja kołysania (cienie, zasłony) */
+@keyframes sway {
+  0%, 100% { 
+    transform: translateX(0) rotate(0deg);
+  }
+  25% { 
+    transform: translateX(-2px) rotate(-0.5deg);
+  }
+  50% { 
+    transform: translateX(0) rotate(0deg);
+  }
+  75% { 
+    transform: translateX(2px) rotate(0.5deg);
+  }
+}
+
+.animate-sway {
+  animation: sway 4s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+/* Animacja pulsowania (światła, magiczne efekty) */
+@keyframes pulse {
+  0%, 100% { 
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% { 
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
+}
+
+.animate-pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* Animacja unoszenia (dekoracje, magiczne przedmioty) */
+@keyframes float {
+  0%, 100% { 
+    transform: translateY(0px);
+  }
+  50% { 
+    transform: translateY(-5px);
+  }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Animacja trzęsienia (burza, bójki) */
+@keyframes shake {
+  0%, 100% { 
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% { 
+    transform: translateX(-2px);
+  }
+  20%, 40%, 60%, 80% { 
+    transform: translateX(2px);
+  }
+}
+
+.animate-shake {
+  animation: shake 0.5s ease-in-out infinite;
+}
+
+/* Animacja pojawiania się (nowi goście) */
+@keyframes fadeIn {
+  from { 
+    opacity: 0; 
+    transform: translateY(20px);
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.8s ease-out;
+}
+
+/* Animacja znikania (odchodzący goście) */
+@keyframes fadeOut {
+  from { 
+    opacity: 1; 
+    transform: translateY(0);
+  }
+  to { 
+    opacity: 0; 
+    transform: translateY(-20px);
+  }
+}
+
+.animate-fadeOut {
+  animation: fadeOut 0.8s ease-in;
+}
+
+/* Animacja błysku (magiczne efekty) */
+@keyframes flash {
+  0%, 100% { 
+    opacity: 1;
+  }
+  50% { 
+    opacity: 0.3;
+    filter: brightness(1.5);
+  }
+}
+
+.animate-flash {
+  animation: flash 0.3s ease-in-out;
+}
+
+/* Animacja kręcenia (koła fortuny, kości) */
+@keyframes spin {
+  from { 
+    transform: rotate(0deg);
+  }
+  to { 
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Animacja odbijania (monety, kości) */
+@keyframes bounce {
+  0%, 20%, 53%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40%, 43% {
+    transform: translateY(-15px);
+  }
+  70% {
+    transform: translateY(-7px);
+  }
+  90% {
+    transform: translateY(-3px);
+  }
+}
+
+.animate-bounce {
+  animation: bounce 1s ease-in-out;
+}
+
+/* Animacja rozszerzania (efekty dźwiękowe wizualne) */
+@keyframes expand {
+  from {
+    transform: scale(0);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.animate-expand {
+  animation: expand 0.6s ease-out;
+}
+
+/* Specjalne efekty dla różnych nastrojów */
+
+/* Nastrój tajemniczy - cienie */
+.mood-mysterious .shadow {
+  filter: blur(1px);
+  opacity: 0.7;
+}
+
+.mood-mysterious .candle {
+  filter: hue-rotate(30deg);
+}
+
+/* Nastrój napięty - czerwonawe światło */
+.mood-tense .tavern-light {
+  filter: hue-rotate(-30deg) brightness(0.8);
+}
+
+.mood-tense .flame {
+  filter: hue-rotate(-45deg);
+}
+
+/* Nastrój świąteczny - złote akcenty */
+.mood-festive .decoration {
+  filter: hue-rotate(45deg) brightness(1.2) saturate(1.3);
+}
+
+.mood-festive .tavern-light {
+  filter: brightness(1.3) saturate(1.2);
+}
+
+/* Nastrój ponury - przygaszone kolory */
+.mood-gloomy {
+  filter: brightness(0.7) saturate(0.6);
+}
+
+.mood-gloomy .flame {
+  filter: brightness(0.6);
+}
+
+/* Efekty pogody */
+
+/* Deszcz - efekt kropel na oknach */
+.weather-rainy .window::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(transparent 70%, rgba(100, 150, 200, 0.3) 70%);
+  background-size: 3px 10px;
+  animation: rain 0.5s linear infinite;
+}
+
+@keyframes rain {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 10px; }
+}
+
+/* Burza - błyskawice */
+.weather-stormy .tavern-interior {
+  position: relative;
+}
+
+.weather-stormy .tavern-interior::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.1);
+  opacity: 0;
+  animation: lightning 8s infinite;
+  pointer-events: none;
+}
+
+@keyframes lightning {
+  0%, 90%, 100% { opacity: 0; }
+  91%, 92% { opacity: 0.8; }
+  93%, 94% { opacity: 0; }
+  95% { opacity: 1; }
+}
+
+/* Śnieg - spadające płatki */
+.weather-snowy .window::after {
+  content: '❄ ❅ ❆';
+  position: absolute;
+  top: -20px;
+  left: 0;
+  right: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  animation: snowfall 3s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes snowfall {
+  0% { transform: translateY(-20px); }
+  100% { transform: translateY(100px); }
+}
+
+/* Efekty interakcji */
+
+/* Hover na NPC */
+.npc-avatar:hover {
+  transform: scale(1.05);
+  filter: brightness(1.1);
+  transition: all 0.3s ease;
+}
+
+/* Hover na przedmiotach */
+.tavern-item:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+  transition: all 0.3s ease;
+}
+
+/* Efekt kliknięcia */
+.clickable:active {
+  transform: scale(0.95);
+  transition: transform 0.1s ease;
+}
+
+/* Animacje dla mini-gier */
+
+/* Rzut kośćmi */
+.dice-roll {
+  animation: spin 0.5s ease-out, bounce 0.3s ease-out 0.5s;
+}
+
+/* Tasowanie kart */
+.card-shuffle {
+  animation: sway 0.3s ease-in-out 3;
+}
+
+/* Efekt wygranej */
+.victory-effect {
+  animation: flash 0.2s ease-in-out 3, expand 0.8s ease-out 0.6s;
+}
+
+/* Efekt przegranej */
+.defeat-effect {
+  animation: shake 0.5s ease-in-out, fadeOut 1s ease-in 0.5s;
+}
+
+/* Responsywność animacji */
+@media (prefers-reduced-motion: reduce) {
+  .animate-flicker,
+  .animate-sway,
+  .animate-pulse,
+  .animate-float,
+  .animate-shake,
+  .animate-spin,
+  .animate-bounce {
+    animation: none;
+  }
+}
+
+/* Klasy pomocnicze */
+.animation-paused {
+  animation-play-state: paused;
+}
+
+.animation-slow {
+  animation-duration: 4s;
+}
+
+.animation-fast {
+  animation-duration: 0.5s;
+}
+
+.no-animation {
+  animation: none !important;
+  transition: none !important;
+}

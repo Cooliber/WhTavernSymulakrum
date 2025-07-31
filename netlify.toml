@@ -1,0 +1,64 @@
+# Netlify configuration for Vue SPA + Functions + SSE (Agno/OpenRouter)
+# - publish: Vite build output directory
+# - functions: Netlify Functions directory
+# - SPA redirect: route all paths to index.html
+# - Headers: CORS for functions and SSE streaming stability
+# - CSP: allow connections to Supabase and OpenRouter
+
+[build]
+  publish = "dist"
+  functions = "netlify/functions"
+  command = "npm run build"
+
+[dev]
+  publish = "dist"
+  functions = "netlify/functions"
+  framework = "vite"
+
+# Single Page App fallback
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  force = true
+
+# CORS for all Netlify Functions (adjust origin as needed)
+[[headers]]
+  for = "/.netlify/functions/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Methods = "GET, POST, OPTIONS"
+    Access-Control-Allow-Headers = "Content-Type, Authorization"
+
+# SSE streaming stability for agno-chat and AI endpoints
+[[headers]]
+  for = "/.netlify/functions/agno-chat"
+  [headers.values]
+    Content-Type = "text/event-stream; charset=utf-8"
+    Cache-Control = "no-cache, no-transform"
+    Connection = "keep-alive"
+    X-Accel-Buffering = "no"
+
+[[headers]]
+  for = "/.netlify/functions/ai-api"
+  [headers.values]
+    Cache-Control = "no-cache, no-transform"
+    Connection = "keep-alive"
+    X-Accel-Buffering = "no"
+
+# Content Security Policy (relaxed connect-src for APIs)
+# Note: adjust domains to your exact Supabase project and any other APIs used
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; img-src 'self' data: https: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; connect-src 'self' https://*.supabase.co https://openrouter.ai https://api.openrouter.ai; font-src 'self' data: https:; media-src 'self' https: data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self';"
+
+# Optional: tighten cache for index.html to reduce stale SPA
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Diagnostics: expose build metadata (optional)
+[build.environment]
+  NODE_VERSION = "18"

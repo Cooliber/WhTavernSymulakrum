@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="currentColor">
+  <!-- Ghal Maraz - Sigmar's Hammer -->
+  <defs>
+    <linearGradient id="hammerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#C0C0C0;stop-opacity:1" />
+      <stop offset="30%" style="stop-color:#E6E6FA;stop-opacity:1" />
+      <stop offset="70%" style="stop-color:#A9A9A9;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#696969;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="handleGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B4513;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#A0522D;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#654321;stop-opacity:1" />
+    </linearGradient>
+    <radialGradient id="runeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#00BFFF;stop-opacity:0.8" />
+      <stop offset="100%" style="stop-color:#0080FF;stop-opacity:0.3" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Hammer handle -->
+  <rect x="47" y="25" width="6" height="50" fill="url(#handleGradient)" rx="3"/>
+  <rect x="46" y="70" width="8" height="8" fill="#654321" rx="2"/>
+  
+  <!-- Hammer head -->
+  <rect x="25" y="15" width="50" height="20" fill="url(#hammerGradient)" rx="3"/>
+  
+  <!-- Hammer details -->
+  <rect x="27" y="17" width="46" height="3" fill="#E6E6FA" opacity="0.8"/>
+  <rect x="27" y="30" width="46" height="3" fill="#696969" opacity="0.6"/>
+  
+  <!-- Dwarf runes on hammer head -->
+  <circle cx="35" cy="25" r="3" fill="url(#runeGlow)" opacity="0.7"/>
+  <path d="M 33 25 L 37 25 M 35 23 L 35 27" stroke="#00BFFF" stroke-width="1" opacity="0.9"/>
+  
+  <circle cx="50" cy="25" r="3" fill="url(#runeGlow)" opacity="0.7"/>
+  <path d="M 48 23 L 52 27 M 48 27 L 52 23" stroke="#00BFFF" stroke-width="1" opacity="0.9"/>
+  
+  <circle cx="65" cy="25" r="3" fill="url(#runeGlow)" opacity="0.7"/>
+  <path d="M 63 25 Q 65 23 67 25 Q 65 27 63 25" stroke="#00BFFF" stroke-width="1" fill="none" opacity="0.9"/>
+  
+  <!-- Handle wrapping -->
+  <rect x="47.5" y="30" width="5" height="2" fill="#8B4513" opacity="0.8"/>
+  <rect x="47.5" y="35" width="5" height="2" fill="#8B4513" opacity="0.8"/>
+  <rect x="47.5" y="40" width="5" height="2" fill="#8B4513" opacity="0.8"/>
+  <rect x="47.5" y="45" width="5" height="2" fill="#8B4513" opacity="0.8"/>
+  <rect x="47.5" y="50" width="5" height="2" fill="#8B4513" opacity="0.8"/>
+  <rect x="47.5" y="55" width="5" height="2" fill="#8B4513" opacity="0.8"/>
+  <rect x="47.5" y="60" width="5" height="2" fill="#8B4513" opacity="0.8"/>
+  <rect x="47.5" y="65" width="5" height="2" fill="#8B4513" opacity="0.8"/>
+  
+  <!-- Magical aura -->
+  <circle cx="50" cy="25" r="30" fill="none" stroke="#00BFFF" stroke-width="0.5" opacity="0.3"/>
+  <circle cx="50" cy="25" r="35" fill="none" stroke="#0080FF" stroke-width="0.3" opacity="0.2"/>
+</svg>
