@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test OpenRouter Streaming</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .test-area { border: 1px solid #ccc; padding: 20px; margin: 10px 0; }
+        .response { background: #f5f5f5; padding: 10px; margin: 10px 0; white-space: pre-wrap; }
+        .error { background: #ffebee; color: #c62828; padding: 10px; margin: 10px 0; }
+        .success { background: #e8f5e8; color: #2e7d32; padding: 10px; margin: 10px 0; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .loading { opacity: 0.6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test OpenRouter Streaming</h1>
+        
+        <div class="test-area">
+            <h3>Test 1: Krótka odpowiedź</h3>
+            <button onclick="testShortResponse()">Testuj krótką odpowiedź</button>
+            <div id="short-response" class="response"></div>
+            <div id="short-status"></div>
+        </div>
+
+        <div class="test-area">
+            <h3>Test 2: Długa odpowiedź</h3>
+            <button onclick="testLongResponse()">Testuj długą odpowiedź</button>
+            <div id="long-response" class="response"></div>
+            <div id="long-status"></div>
+        </div>
+
+        <div class="test-area">
+            <h3>Test 3: Różne modele</h3>
+            <select id="model-select">
+                <option value="openrouter/horizon-alpha">Horizon Alpha</option>
+                <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+                <option value="openai/gpt-4o">GPT-4o</option>
+                <option value="meta-llama/llama-3.1-8b-instruct">Llama 3.1 8B</option>
+            </select>
+            <button onclick="testDifferentModel()">Testuj wybrany model</button>
+            <div id="model-response" class="response"></div>
+            <div id="model-status"></div>
+        </div>
+    </div>
+
+    <script>
+        // Symulacja useAgno composable dla testów
+        async function testStreaming(prompt, model = 'openrouter/horizon-alpha', responseId, statusId) {
+            const responseEl = document.getElementById(responseId);
+            const statusEl = document.getElementById(statusId);
+            
+            responseEl.textContent = '';
+            statusEl.innerHTML = '<div class="loading">🔄 Ładowanie...</div>';
+            
+            try {
+                const response = await fetch('/.netlify/functions/agno-chat?stream=1', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'text/event-stream'
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        model: model,
+                        temperature: 0.8,
+                        max_tokens: 800,
+                        stream: true
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${await response.text()}`);
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+                let totalChunks = 0;
+                let startTime = Date.now();
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    
+                    const chunk = decoder.decode(value, { stream: true });
+                    buffer += chunk;
+
+                    // Process complete lines from buffer
+                    let newlineIndex;
+                    while ((newlineIndex = buffer.indexOf('\n')) !== -1) {
+                        const line = buffer.slice(0, newlineIndex).trim();
+                        buffer = buffer.slice(newlineIndex + 1);
+
+                        if (!line || line.startsWith(':')) continue;
+
+                        if (line.startsWith('data:')) {
+                            const payload = line.slice(5).trim();
+                            if (!payload || payload === '[DONE]') continue;
+
+                            try {
+                                const json = JSON.parse(payload);
+                                
+                                if (json?.event === 'start') continue;
+                                if (json?.event === 'end' || json?.event === 'done') continue;
+                                if (json?.event === 'error') {
+                                    throw new Error(json?.message || 'Stream error');
+                                }
+
+                                const content = json?.choices?.[0]?.delta?.content ?? 
+                                               json?.choices?.[0]?.message?.content ?? 
+                                               (typeof json === 'string' ? json : '');
+
+                                if (content) {
+                                    responseEl.textContent += content;
+                                    totalChunks++;
+                                }
+                            } catch (parseError) {
+                                if (payload && payload !== '[DONE]') {
+                                    responseEl.textContent += payload;
+                                    totalChunks++;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                const duration = Date.now() - startTime;
+                statusEl.innerHTML = `<div class="success">✅ Sukces! Otrzymano ${totalChunks} fragmentów w ${duration}ms</div>`;
+                
+            } catch (error) {
+                statusEl.innerHTML = `<div class="error">❌ Błąd: ${error.message}</div>`;
+                console.error('Streaming error:', error);
+            }
+        }
+
+        function testShortResponse() {
+            testStreaming(
+                'Napisz krótką odpowiedź: Co to jest Warhammer Fantasy?',
+                'openrouter/horizon-alpha',
+                'short-response',
+                'short-status'
+            );
+        }
+
+        function testLongResponse() {
+            testStreaming(
+                'Napisz szczegółowy opis świata Warhammer Fantasy, uwzględniając różne rasy, magie i historię. Odpowiedź powinna być długa i szczegółowa.',
+                'openrouter/horizon-alpha',
+                'long-response',
+                'long-status'
+            );
+        }
+
+        function testDifferentModel() {
+            const model = document.getElementById('model-select').value;
+            testStreaming(
+                'Opowiedz o magii w świecie Warhammer Fantasy.',
+                model,
+                'model-response',
+                'model-status'
+            );
+        }
+    </script>
+</body>
+</html>

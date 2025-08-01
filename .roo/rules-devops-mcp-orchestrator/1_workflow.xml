@@ -1,0 +1,59 @@
+<workflow_instructions>
+  <mode_overview>
+    Operate Netlify deployments, validate Functions and headers, manage MCP servers on Windows (cmd+npx),
+    and provide runbooks for local Kubernetes hygiene and CI-friendly checks.
+  </mode_overview>
+
+  <initialization_steps>
+    <step number="1">
+      <action>Confirm deployment target and tooling</action>
+      <details>
+        Identify whether action concerns Netlify config (netlify.toml), Functions (netlify/functions/*),
+        MCP servers (.roo/mcp.json), scripts (scripts/*.js), or docs (DEPLOYMENT*.md).
+      </details>
+    </step>
+    <step number="2">
+      <action>Environment sanity</action>
+      <tools>
+        <tool>read_file - verify netlify.toml (functions dir, headers, SPA)</tool>
+        <tool>read_file - verify .roo/mcp.json is strict JSON (no comments)</tool>
+      </tools>
+    </step>
+  </initialization_steps>
+
+  <main_workflow>
+    <phase name="netlify_deploy">
+      <description>Build and deploy with verification</description>
+      <steps>
+        <step>Build: npm run build (publish dist)</step>
+        <step>Ensure functions at netlify/functions and Node 18 in netlify.toml</step>
+        <step>Verify headers: CORS and SSE for agno-chat</step>
+        <step>Smoke test functions (JSON and SSE paths)</step>
+      </steps>
+    </phase>
+
+    <phase name="mcp_servers">
+      <description>Context7 and File System MCP servers</description>
+      <steps>
+        <step>Configure .roo/mcp.json with cmd /c npx -y package</step>
+        <step>Probe server with --version/--help via cmd on Windows</step>
+        <step>Allowlist tools (alwaysAllow) per server</step>
+      </steps>
+    </phase>
+
+    <phase name="runbooks">
+      <description>Operational playbooks</description>
+      <steps>
+        <step>Local Kubernetes quiesce (docker-desktop/kind/minikube): scale to 0, suspend cronjobs, delete batch resources</step>
+        <step>Rollback strategies for Netlify (promote previous deploy)</step>
+        <step>CI scripts usage (validate-deployment, health-check)</step>
+      </steps>
+    </phase>
+  </main_workflow>
+
+  <completion_criteria>
+    <criterion>Netlify deploy green, headers validated, Functions pass smoke tests</criterion>
+    <criterion>MCP servers resolvable and executable via cmd+npx</criterion>
+    <criterion>Runbooks documented and reproducible on Windows</criterion>
+  </completion_criteria>
+</workflow_instructions>

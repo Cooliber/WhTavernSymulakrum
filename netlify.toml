@@ -34,13 +34,20 @@
 [[headers]]
   for = "/.netlify/functions/agno-chat"
   [headers.values]
-    Content-Type = "text/event-stream; charset=utf-8"
     Cache-Control = "no-cache, no-transform"
     Connection = "keep-alive"
     X-Accel-Buffering = "no"
 
 [[headers]]
   for = "/.netlify/functions/ai-api"
+  [headers.values]
+    Cache-Control = "no-cache, no-transform"
+    Connection = "keep-alive"
+    X-Accel-Buffering = "no"
+
+# Warhammer AGI Function headers
+[[headers]]
+  for = "/.netlify/functions/warhammer-agi"
   [headers.values]
     Cache-Control = "no-cache, no-transform"
     Connection = "keep-alive"

@@ -37,16 +37,26 @@ export interface TavernEvent {
 export interface TavernNPC {
   id: string
   name: string
+  surname?: string
   race: WFRPRace
   career: string
+  profession: string // Alias for career for compatibility
   personality: NPCPersonality
   relationships: Record<string, NPCRelationship>
   current_mood: NPCMood
   goals: NPCGoal[]
   backstory?: string
+  background_story?: string // Alias for backstory
   speech_patterns: SpeechPatterns
+  personality_traits?: Record<string, any>
   is_template: boolean
+  is_public?: boolean
   created_at: string
+  created_by?: string
+  updated_at?: string
+  // Enhanced properties for conversation system
+  interaction_count?: number
+  last_interaction?: string
 }
 
 export interface NPCPersonality {
@@ -125,10 +135,10 @@ export interface TavernMessage {
   type: 'dialogue' | 'action' | 'thought' | 'narration'
   emotion?: string
   timestamp: number
-  reactions?: MessageReaction[]
+  reactions?: TavernMessageReaction[]
 }
 
-export interface MessageReaction {
+export interface TavernMessageReaction {
   npc_id: string
   reaction_type: 'laugh' | 'frown' | 'nod' | 'shake_head' | 'surprise' | 'anger' | 'interest' | 'boredom'
   intensity: number // 1-10
@@ -207,4 +217,114 @@ export interface TavernConfig {
   atmosphere_update_interval: number // minutes
   enable_background_conversations: boolean
   player_interaction_mode: 'observer' | 'participant' | 'moderator'
+}
+
+// Enhanced Conversation System Types
+export interface ConversationMessage {
+  id: string
+  type: 'player' | 'npc' | 'system' | 'event'
+  content: string
+  timestamp: number
+  sender: MessageSender
+  metadata?: MessageMetadata
+  reactions?: MessageReaction[]
+  replyTo?: ConversationMessage
+}
+
+export interface MessageSender {
+  id: string
+  name: string
+  type: 'player' | 'npc' | 'system'
+  mood?: string
+  profession?: string
+}
+
+export interface MessageMetadata {
+  agentId?: string
+  confidence?: number
+  processingTime?: number
+  tokens?: number
+}
+
+export interface MessageReaction {
+  emoji: string
+  count: number
+  users: string[]
+}
+
+export interface EnhancedConversationContext extends ConversationContext {
+  sessionId?: string
+  conversationMode?: 'single' | 'multi-npc' | 'group'
+  activeConversations?: string[]
+  conversationHistory?: ConversationMessage[]
+}
+
+// Additional types for enhanced chat system
+export type SessionMood =
+  | 'neutral'
+  | 'tense'
+  | 'lighthearted'
+  | 'mysterious'
+  | 'dramatic'
+  | 'festive'
+
+export type TimeOfDay =
+  | 'dawn'
+  | 'morning'
+  | 'day'
+  | 'afternoon'
+  | 'evening'
+  | 'night'
+  | 'midnight'
+
+export type Weather =
+  | 'clear'
+  | 'cloudy'
+  | 'rainy'
+  | 'stormy'
+  | 'foggy'
+  | 'snowy'
+
+export interface Location {
+  name: string
+  type: LocationType
+  description?: string
+  atmosphere?: string
+}
+
+export type LocationType =
+  | 'tavern'
+  | 'city'
+  | 'village'
+  | 'wilderness'
+  | 'dungeon'
+  | 'castle'
+  | 'temple'
+  | 'market'
+
+export interface GameEvent {
+  id: string
+  name: string
+  description: string
+  type: EventType
+  isActive: boolean
+  startTime: number
+  endTime?: number
+}
+
+export type EventType =
+  | 'brawl'
+  | 'celebration'
+  | 'rumor'
+  | 'merchant-arrival'
+  | 'weather-change'
+  | 'mysterious-stranger'
+  | 'festival'
+  | 'political-event'
+
+export interface PlayerAction {
+  action: string
+  timestamp: number
+  location?: string
+  targetNPC?: string
 }

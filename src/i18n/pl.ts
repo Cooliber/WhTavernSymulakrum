@@ -218,6 +218,12 @@ export const pl = {
     noEvents: 'Brak wydarzeń',
     settingsComingSoon: 'Ustawienia karczmy będą dostępne wkrótce.',
 
+    // Loading states
+    loading: {
+      title: 'Ładowanie karczmy...',
+      subtitle: 'Przygotowywanie atmosfery Starego Świata',
+    },
+
     // Crowd levels
     crowdLevel: {
       empty: 'pusta',
@@ -294,6 +300,131 @@ export const pl = {
     recentActivity: 'Ostatnia aktywność',
     showActivity: 'Pokaż aktywność',
     hideActivity: 'Ukryj aktywność',
+
+    // Dialogue system
+    dialogue: {
+      title: 'Rozmowy',
+      availableNPCs: 'Dostępni BN',
+      selectNPC: 'Wybierz BN do rozmowy',
+      talkingWith: 'Rozmowa z',
+      endConversation: 'Zakończ rozmowę',
+      quickActions: 'Szybkie akcje',
+      greet: 'Powitaj',
+      askAboutRumors: 'Zapytaj o plotki',
+      buyDrink: 'Postaw drinka',
+      challengeToGame: 'Wyzwij do gry',
+      askAboutWeather: 'Zapytaj o pogodę',
+      sendMessage: 'Wyślij wiadomość',
+      typeMessage: 'Wpisz wiadomość...',
+    },
+
+    // Trade system
+    trade: {
+      title: 'Handel',
+      availableMerchants: 'Dostępni kupcy',
+      selectMerchant: 'Wybierz kupca',
+      tradingWith: 'Handel z',
+      yourGold: 'Twoje złoto',
+      endTrading: 'Zakończ handel',
+      makeOffer: 'Złóż ofertę',
+      acceptOffer: 'Przyjmij ofertę',
+      rejectOffer: 'Odrzuć ofertę',
+      negotiating: 'Negocjowanie...',
+      merchant: 'Kupiec',
+      reputation: 'Reputacja',
+      specialization: 'Specjalizacja',
+      priceLevel: 'Poziom cen',
+      inventory: 'Inwentarz',
+      noItems: 'Brak przedmiotów',
+      rarity: {
+        common: 'Pospolity',
+        uncommon: 'Rzadki',
+        rare: 'Bardzo rzadki',
+        legendary: 'Legendarny',
+      },
+      tradingEnded: 'Handel zakończony',
+      thankYou: 'Dziękujemy za interesy!',
+    },
+
+    // Recruitment system
+    recruitment: {
+      title: 'Rekrutacja',
+      availableRecruits: 'Dostępni rekruci',
+      selectRecruit: 'Wybierz rekruta',
+      negotiatingWith: 'Negocjacje z',
+      yourGold: 'Twoje złoto',
+      negotiate: 'Negocjuj',
+      makeOffer: 'Złóż ofertę',
+      cancel: 'Anuluj',
+      hire: 'Zatrudnij',
+      dailyPay: 'Dzienna płaca',
+      duration: 'Czas trwania (dni)',
+      requirements: 'Wymagania',
+      skills: 'Umiejętności',
+      background: 'Pochodzenie',
+      requirementsNotMet: 'Wymagania niespełnione',
+      insufficientFunds: 'Niewystarczające środki',
+      level: 'Poziom',
+      stats: 'Statystyki',
+      upkeep: 'Utrzymanie',
+      availability: 'Dostępność',
+    },
+
+    // AGI Chat System
+    chat: {
+      title: 'Rozmowy AGI',
+      activeNPCs: 'aktywnych BN',
+      availableNPCs: 'Dostępne BN',
+      inConversation: 'W rozmowie',
+      quickActions: 'Szybkie akcje',
+      randomEvent: 'Losowe wydarzenie',
+      startGroup: 'Rozpocznij grupę',
+      clear: 'Wyczyść',
+      addRandom: 'Dodaj losowy',
+      multiNPCPanel: 'Panel wielu BN',
+      currentState: 'Aktualny stan',
+      greet: 'Powitaj',
+      ask: 'Zapytaj',
+      trade: 'Handluj',
+      relationship: 'Relacja',
+      groupConversation: 'Rozmowa grupowa',
+      autoResponses: 'Auto odpowiedzi',
+      npcRelationships: 'Relacje BN',
+      startGroupTalk: 'Rozpocznij rozmowę',
+      typing: 'pisze...',
+      welcome: 'Witaj w karczmie! Wybierz BN, aby rozpocząć rozmowę.',
+      playerInitial: 'G',
+      reply: 'Odpowiedz',
+      copy: 'Kopiuj',
+      export: 'Eksportuj',
+      messageSelected: 'Wiadomość wybrana',
+      replyingTo: 'Odpowiadając na',
+      aiThinking: 'AI myśli...',
+      loadingOlder: 'Ładowanie starszych wiadomości...',
+      placeholder: {
+        noNPCs: 'Dodaj BN do rozmowy, aby rozpocząć...',
+        single: 'Napisz wiadomość do {name}...',
+        multiple: 'Napisz wiadomość do grupy...'
+      },
+      modes: {
+        single: 'Pojedynczy',
+        multiNPC: 'Wielu BN',
+        group: 'Grupa'
+      },
+      settings: {
+        responseSpeed: 'Szybkość odpowiedzi',
+        fast: 'Szybka',
+        balanced: 'Zrównoważona',
+        detailed: 'Szczegółowa',
+        autoScroll: 'Auto przewijanie',
+        soundEffects: 'Efekty dźwiękowe',
+        responseDelay: 'Opóźnienie odpowiedzi',
+        maxActiveNPCs: 'Maks. aktywnych BN',
+        conversationMemory: 'Pamięć rozmów'
+      },
+      startRecording: 'Rozpocznij nagrywanie',
+      stopRecording: 'Zatrzymaj nagrywanie'
+    },
   },
 
   // Campaigns

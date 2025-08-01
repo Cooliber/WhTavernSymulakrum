@@ -1,0 +1,59 @@
+<workflow_instructions>
+  <mode_overview>
+    Engineering SSE-first Tavern chat (Agno/OpenRouter via Netlify Functions), robust UX, retries,
+    heartbeat/backoff, JSON fallback, CSP/CORS, and observability.
+  </mode_overview>
+
+  <initialization_steps>
+    <step number="1">
+      <action>Identify task focus</action>
+      <details>
+        Determine whether the change targets: netlify/functions/agno-chat.(js|mts),
+        src/composables/useAgno.ts, src/components/ui/ChatPanel.vue, or Tavern.vue.
+      </details>
+    </step>
+    <step number="2">
+      <action>Validate environment</action>
+      <tools>
+        <tool>read_file - confirm headers in netlify.toml</tool>
+        <tool>read_file - verify OPENROUTER key usage in Functions (not client)</tool>
+      </tools>
+    </step>
+  </initialization_steps>
+
+  <main_workflow>
+    <phase name="transport">
+      <description>Ensure SSE streaming as primary, JSON as fallback</description>
+      <steps>
+        <step>Implement SSE parsing (data: lines) with incremental append</step>
+        <step>Detect browser/EventSource limitations; auto-switch to JSON fallback</step>
+        <step>Expose UI toggle for stream off (debug/fallback)</step>
+      </steps>
+    </phase>
+
+    <phase name="resilience">
+      <description>Self-healing chat connections</description>
+      <steps>
+        <step>Heartbeat timer during idle (keep-alive ping event in function or client)</step>
+        <step>Exponential backoff with jitter for reconnect</step>
+        <step>Autosubscribe and snapshot resync on reconnect</step>
+      </steps>
+    </phase>
+
+    <phase name="observability">
+      <description>Measure reliability and UX</description>
+      <steps>
+        <step>Console logs with event start/end/error/latency</step>
+        <step>Optional in-UI status pill (connected/connecting/disconnected)</step>
+        <step>Error normalization with user-friendly messages</step>
+      </steps>
+    </phase>
+  </main_workflow>
+
+  <completion_criteria>
+    <criterion>SSE stable for 10+ minutes with no user interaction</criterion>
+    <criterion>Graceful fallback to JSON works</criterion>
+    <criterion>Headers/CSP validated in production</criterion>
+    <criterion>Error messages actionable and localized</criterion>
+  </completion_criteria>
+</workflow_instructions>

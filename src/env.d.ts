@@ -1,19 +1,34 @@
 /// <reference types="vite/client" />
 
+// Allow importing .vue files without explicit type declarations
+declare module '*.vue' {
+  import { DefineComponent } from 'vue'
+  const component: DefineComponent<{}, {}, any>
+  export default component
+}
+
 /**
  * Ambient Vite env typings to fix `import.meta.env` errors during type-check.
  * Aligns with variables declared in .env.example and server usage.
  */
 interface ImportMetaEnv {
-  readonly VITE_POCKETBASE_URL: string;
+  // Supabase Configuration
+  readonly VITE_SUPABASE_URL: string;
+  readonly VITE_SUPABASE_ANON_KEY: string;
 
-  // OpenRouter (client for dev only; prefer server OPENROUTER_API_KEY in prod)
-  readonly VITE_OPENROUTER_API_KEY?: string;
+  // OpenRouter AI API Configuration
+  readonly VITE_OPENROUTER_API_KEY: string;
+  readonly VITE_OPENROUTER_BASE_URL?: string;
+  readonly VITE_OPENROUTER_APP_NAME?: string;
+  readonly VITE_OPENROUTER_APP_URL?: string;
+
+  // Legacy PocketBase (for backward compatibility)
+  readonly VITE_POCKETBASE_URL?: string;
 
   // App meta
-  readonly VITE_APP_NAME: string;
-  readonly VITE_APP_VERSION: string;
-  readonly VITE_APP_DESCRIPTION: string;
+  readonly VITE_APP_NAME?: string;
+  readonly VITE_APP_VERSION?: string;
+  readonly VITE_APP_DESCRIPTION?: string;
 
   // Optional analytics/monitoring
   readonly VITE_ANALYTICS_ID?: string;

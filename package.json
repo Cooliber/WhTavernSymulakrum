@@ -19,6 +19,7 @@
     "test:coverage": "vitest --coverage",
     "test:ci": "vitest run --coverage",
     "test:deployment": "node scripts/test-deployment.js",
+    "test:agi": "node scripts/test-agi-system.js",
     "import:wfrp": "node scripts/import-wfrp-data.js",
     "import:wfrp:core": "node scripts/import-wfrp-data.js --core-only",
     "import:wfrp:full": "node scripts/import-wfrp-data.js --full --clear",
@@ -54,6 +55,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.32.0",
+    "@netlify/functions": "^4.2.1",
     "@tailwindcss/forms": "^0.5.9",
     "@tailwindcss/typography": "^0.5.15",
     "@types/dompurify": "^3.0.5",
@@ -64,6 +66,7 @@
     "@vitest/coverage-v8": "^2.1.9",
     "@vue/test-utils": "^2.4.6",
     "autoprefixer": "^10.4.20",
+    "dotenv": "^17.2.1",
     "eslint": "^9.10.0",
     "eslint-plugin-vue": "^9.28.0",
     "happy-dom": "^15.0.0",

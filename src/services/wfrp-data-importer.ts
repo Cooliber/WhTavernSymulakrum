@@ -257,7 +257,7 @@ export class WFRPDataImporter {
   private cleanDescription(description: string): string {
     // Remove Foundry VTT compendium references and clean HTML
     return description
-      .replace(/@Compendium\[[\w\-\.]+\]\{([^}]+)\}/g, '$1') // eslint-disable-line no-useless-escape
+      .replace(/@Compendium\[[\w\-\.]+\]\{([^}]+)\}/g, '$1')  
       .replace(/<[^>]*>/g, '')
       .replace(/&nbsp;/g, ' ')
       .replace(/&amp;/g, '&')

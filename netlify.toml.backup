@@ -1,0 +1,152 @@
+# Netlify Configuration for Warhammer Fantasy GM Assistant
+[build]
+  # Directory to publish (Vite default output)
+  publish = "dist"
+
+  # Functions directory for serverless functions
+  functions = "netlify/functions"
+
+  # Environment variables for build
+  environment = { NODE_VERSION = "18", NODE_OPTIONS = "--max-old-space-size=4096" }
+
+# Auto-build configuration
+[build.ignore]
+  # Don't build if only documentation or non-code files changed
+  command = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- README.md DEPLOYMENT.md docs/ .github/ *.md"
+
+# Build processing settings for optimization
+[build.processing]
+  skip_processing = false
+
+[build.processing.css]
+  bundle = true
+  minify = true
+
+[build.processing.js]
+  bundle = true
+  minify = true
+
+[build.processing.html]
+  pretty_urls = true
+
+[build.processing.images]
+  compress = true
+
+# API redirects to serverless functions
+[[redirects]]
+  from = "/api/npc/*"
+  to = "/.netlify/functions/npc-api"
+  status = 200
+
+[[redirects]]
+  from = "/api/tavern/*"
+  to = "/.netlify/functions/tavern-api"
+  status = 200
+
+[[redirects]]
+  from = "/api/ai/*"
+  to = "/.netlify/functions/ai-api"
+  status = 200
+
+[[redirects]]
+  from = "/api/timeline/*"
+  to = "/.netlify/functions/timeline-api"
+  status = 200
+
+# Redirect all routes to index.html for SPA routing (must be last)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Security headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # Enhanced security headers
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Content-Security-Policy = """
+      default-src 'self';
+      script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net;
+      style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+      font-src 'self' https://fonts.gstatic.com;
+      img-src 'self' data: https: blob:;
+      connect-src 'self' https://*.supabase.co https://openrouter.ai https://api.openrouter.ai;
+      media-src 'self';
+      object-src 'none';
+      base-uri 'self';
+      form-action 'self';
+      frame-ancestors 'none';
+      upgrade-insecure-requests;
+    """
+
+# Cache static assets
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Cache fonts
+[[headers]]
+  for = "/*.woff2"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Additional cache headers for API responses
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+# Environment-specific settings
+[context.production]
+  command = "npm run build:production"
+
+[context.production.environment]
+  NODE_ENV = "production"
+  VITE_APP_ENV = "production"
+  VITE_BUILD_TIME = "$BUILD_ID"
+
+[context.deploy-preview]
+  command = "npm run build:preview"
+
+[context.deploy-preview.environment]
+  NODE_ENV = "development"
+  VITE_APP_ENV = "preview"
+  VITE_BUILD_TIME = "$BUILD_ID"
+
+[context.branch-deploy]
+  command = "npm run build:staging"
+
+[context.branch-deploy.environment]
+  NODE_ENV = "staging"
+  VITE_APP_ENV = "staging"
+  VITE_BUILD_TIME = "$BUILD_ID"
+
+# Functions configuration
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  external_node_modules = ["@supabase/supabase-js", "openai"]
+
+# Plugin configuration for SEO and performance
+[[plugins]]
+  package = "@netlify/plugin-sitemap"
+
+  [plugins.inputs]
+    buildDir = "dist"
+    exclude = [
+      "/admin/**",
+      "/api/**"
+    ]
+
+# Environment variables (these will be set in Netlify dashboard)
+# VITE_SUPABASE_URL - Supabase project URL
+# VITE_SUPABASE_ANON_KEY - Supabase anonymous key
+# VITE_OPENROUTER_API_KEY - OpenRouter API key for AI services
+# SUPABASE_SERVICE_ROLE_KEY - Supabase service role key (for functions)
+# DATABASE_URL - Database connection string (if needed)

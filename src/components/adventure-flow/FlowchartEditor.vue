@@ -76,6 +76,17 @@
               </div>
             </div>
 
+            <!-- Node Type Wizard -->
+            <WfrpButton
+              variant="outline"
+              size="sm"
+              @click="showWizard = true"
+              class="text-xs"
+            >
+              <SparklesIcon class="w-4 h-4 mr-1" />
+              New Node Type
+            </WfrpButton>
+
             <!-- Undo/Redo -->
             <WfrpButton
               variant="ghost"
@@ -110,11 +121,18 @@
         </div>
       </div>
     </VueFlow>
+
+    <!-- New Node Type Wizard (modal) -->
+    <NodeTypeWizard
+      v-if="showWizard"
+      @close="showWizard = false"
+      @generated="(p: any) => { registerNodeType(p.type, p.label, p.component, p.icon); showWizard = false }"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, defineAsyncComponent } from 'vue'
 import { onClickOutside } from '@vueuse/core'
 import { VueFlow, useVueFlow } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
@@ -122,12 +140,13 @@ import { Controls } from '@vue-flow/controls'
 import { MiniMap } from '@vue-flow/minimap'
 import { useI18n } from '@/composables/useI18n'
 import WfrpButton from '@/components/ui/WfrpButton.vue'
-import EventNode from './NodeTypes/EventNode.vue'
-import NPCNode from './NodeTypes/NPCNode.vue'
-import LocationNode from './NodeTypes/LocationNode.vue'
-import ItemNode from './NodeTypes/ItemNode.vue'
-import ChoiceEdge from './EdgeTypes/ChoiceEdge.vue'
-import ConsequenceEdge from './EdgeTypes/ConsequenceEdge.vue'
+// Lazy-load node/edge types so missing files don't crash TS/compile in PROD
+const EventNode = defineAsyncComponent(() => import('./NodeTypes/EventNode.vue'))
+const NPCNode = defineAsyncComponent(() => import('./NodeTypes/NPCNode.vue'))
+const LocationNode = defineAsyncComponent(() => import('./NodeTypes/LocationNode.vue'))
+const ItemNode = defineAsyncComponent(() => import('./NodeTypes/ItemNode.vue'))
+const ChoiceEdge = defineAsyncComponent(() => import('./EdgeTypes/ChoiceEdge.vue'))
+const ConsequenceEdge = defineAsyncComponent(() => import('./EdgeTypes/ConsequenceEdge.vue'))
 import {
   PlusIcon,
   ArrowUturnLeftIcon,
@@ -137,7 +156,9 @@ import {
   UserIcon,
   BuildingOfficeIcon,
   CubeIcon,
+  SparklesIcon,
 } from '@heroicons/vue/24/outline'
+const NodeTypeWizard = defineAsyncComponent(() => import('./NodeTypeWizard.vue'))
 
 // Props
 interface Props {
@@ -165,6 +186,7 @@ const { addNodes, addEdges, removeNodes, removeEdges, fitView } = useVueFlow()
 // State
 const showNodeMenu = ref(false)
 const showMinimap = ref(true)
+const showWizard = ref(false)
 const nodeMenuRef = ref()
 const history = ref<{ nodes: any[], edges: any[] }[]>([])
 const historyIndex = ref(-1)
@@ -174,12 +196,12 @@ const internalNodes = ref(props.nodes)
 const internalEdges = ref(props.edges)
 
 // Node types configuration
-const nodeTypes = {
+const nodeTypes = ref({
   event: EventNode,
   npc: NPCNode,
   location: LocationNode,
   item: ItemNode,
-}
+})
 
 // Edge types configuration
 const edgeTypes = {
@@ -188,12 +210,12 @@ const edgeTypes = {
 }
 
 // Available node types for the menu
-const availableNodeTypes = [
+const availableNodeTypes = ref([
   { type: 'event', label: t('adventureFlow.nodeTypes.event'), icon: CalendarIcon },
   { type: 'npc', label: t('adventureFlow.nodeTypes.npc'), icon: UserIcon },
   { type: 'location', label: t('adventureFlow.nodeTypes.location'), icon: BuildingOfficeIcon },
   { type: 'item', label: t('adventureFlow.nodeTypes.item'), icon: CubeIcon },
-]
+])
 
 // Computed
 const canUndo = computed(() => historyIndex.value > 0)
@@ -276,6 +298,22 @@ const saveToHistory = () => {
     history.value.shift()
     historyIndex.value--
   }
+}
+
+/**
+ * Register a new node type at runtime (for interactive preview)
+ */
+const registerNodeType = (type: string, label: string, component: any, icon?: any) => {
+  // Add to Vue Flow node types
+  ;(nodeTypes as any).value[type] = component
+  // Add to toolbar menu
+  availableNodeTypes.value.push({
+    type,
+    label,
+    icon: icon || SparklesIcon,
+  })
+  // Close menus
+  showNodeMenu.value = false
 }
 
 const undo = () => {

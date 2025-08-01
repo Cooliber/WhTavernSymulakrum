@@ -1,0 +1,5 @@
+postgresql://postgres:blaeritpol@db.owfelwsgdrmpxutpgngl.supabase.co:5432/postgres
+
+
+SUPABASE_URL=https://owfelwsgdrmpxutpgngl.supabase.co
+SUPABASE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im93ZmVsd3NnZHJtcHh1dHBnbmdsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTM5NjU1NzEsImV4cCI6MjA2OTU0MTU3MX0.HS-U-jv1wFwCmsgE2Ozou93zT7pniUiTdj1w4IDkdDs

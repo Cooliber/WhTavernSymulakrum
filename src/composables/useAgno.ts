@@ -32,7 +32,7 @@ const defaultModel =
 const endpoint = '/.netlify/functions/agno-chat'
 
 // Tunables
-const DEFAULT_IDLE_TIMEOUT_MS = 30000 // no chunk within this time => consider dead
+const DEFAULT_IDLE_TIMEOUT_MS = 60000 // no chunk within this time => consider dead
 const DEFAULT_MAX_RETRIES = 2
 const DEFAULT_BASE_BACKOFF_MS = 500
 

@@ -1,0 +1,69 @@
+<workflow_instructions>
+  <mode_overview>
+    Architect Supabase-backed persistence and realtime sync for Adventure Flow (Vue Flow editor),
+    including schema, composable API, reconnect strategies, and UX integration.
+  </mode_overview>
+
+  <initialization_steps>
+    <step number="1">
+      <action>Scope the change</action>
+      <details>
+        Identify whether the task is schema/migration, composable logic (load/save/subscribe),
+        editor integration (FlowchartEditor/AdventureFlow.vue), or i18n/UX feedback.
+      </details>
+    </step>
+    <step number="2">
+      <action>Validate environment</action>
+      <tools>
+        <tool>read_file - confirm Supabase URL/anon key present</tool>
+        <tool>read_file - check existing Supabase service wrapper/composables</tool>
+      </tools>
+    </step>
+  </initialization_steps>
+
+  <main_workflow>
+    <phase name="schema">
+      <description>Create singleton storage for diagram and enable realtime</description>
+      <steps>
+        <step>Table: adventure_flows(id uuid pk, diagram jsonb, version text, updated_at timestamptz default now())</step>
+        <step>Seed initial singleton row if none exists</step>
+        <step>RLS policy outline (read public or authenticated; write controlled)</step>
+      </steps>
+    </phase>
+
+    <phase name="composable">
+      <description>Implement useAdventureFlowSupabase</description>
+      <steps>
+        <step>API: load(), save(diagram), subscribe(), unsubscribe()</step>
+        <step>Debounce save with optimistic UI and last-write-wins + post-save refetch</step>
+        <step>Subscribe to changefeed on adventure_flows and broadcast channel room:adventure_flow:global</step>
+        <step>On reconnect: autosubscribe and snapshot resync (fetch latest diagram)</step>
+      </steps>
+    </phase>
+
+    <phase name="integration">
+      <description>Wire composable to editor</description>
+      <steps>
+        <step>AdventureFlow.vue: onMounted load+subscribe, onBeforeUnmount unsubscribe</step>
+        <step>Emit nodes/edges changes to debounce-save; show save status (saving/error)</step>
+        <step>i18n: add keys for load/save/sync/version/updatedAt</step>
+      </steps>
+    </phase>
+
+    <phase name="validation">
+      <description>Verify persistence and realtime</description>
+      <steps>
+        <step>Two-browser test: edit in one, observe update in the other</step>
+        <step>Simulate reconnect: toggle network, ensure resync</step>
+        <step>Check latency and error logs in console</step>
+      </steps>
+    </phase>
+  </main_workflow>
+
+  <completion_criteria>
+    <criterion>Diagram saved and reloaded reliably</criterion>
+    <criterion>Realtime updates visible across sessions</criterion>
+    <criterion>Reconnect triggers autosubscribe and resync</criterion>
+    <criterion>Clear UI feedback for save/sync states</criterion>
+  </completion_criteria>
+</workflow_instructions>

@@ -13,6 +13,7 @@
       </div>
       <div class="flex items-center gap-2 text-xs">
         <span :class="statusTextClass" class="uppercase tracking-wide">{{ statusLabel }}</span>
+        <span v-if="usingJsonFallback" class="text-orange-400 bg-orange-400/10 px-2 py-1 rounded text-xs">JSON fallback</span>
         <span v-if="model" class="hidden md:inline text-zinc-400">Model: {{ model }}</span>
         <span v-if="latencyMs !== null" class="text-zinc-400">· {{ latencyMs }} ms</span>
       </div>
@@ -35,8 +36,24 @@
         </div>
       </div>
 
-      <!-- Streaming cursor -->
-      <div v-if="isStreaming" class="mt-1 flex items-center gap-2 text-xs text-zinc-400">
+      <!-- Live streaming bubble -->
+      <div v-if="isStreaming && response" class="flex flex-col gap-1">
+        <div class="flex items-center gap-2">
+          <span class="rounded border border-zinc-700/60 px-2 py-0.5 text-[10px] uppercase tracking-wide bg-emerald-500/10 text-emerald-300">
+            assistant
+          </span>
+          <span class="text-[10px] text-zinc-500">
+            {{ new Date().toLocaleTimeString() }}
+          </span>
+          <span class="inline-block h-2 w-2 animate-ping rounded-full bg-emerald-400"></span>
+        </div>
+        <div class="whitespace-pre-wrap rounded-md bg-zinc-800/60 p-2 text-sm text-zinc-200 ring-1 ring-inset ring-zinc-700/60">
+          {{ response }}<span class="animate-pulse">|</span>
+        </div>
+      </div>
+
+      <!-- Fallback streaming indicator -->
+      <div v-else-if="isStreaming" class="mt-1 flex items-center gap-2 text-xs text-zinc-400">
         <span class="inline-block h-2 w-2 animate-ping rounded-full bg-emerald-400"></span>
         {{ t('chat.generating', 'Generating...') }}
       </div>
@@ -118,7 +135,7 @@ const placeholder = computed(() => props.placeholder ?? 'Type a message...')
 /**
  * State and composable
  */
-const { sendMessage, cancel, isStreaming, error, response, chunks, model, startedAt, finishedAt, status, retries } = useAgno('sse')
+const { sendMessage, cancel, isStreaming, error, response, chunks, model, startedAt, finishedAt, status, retries, usingJsonFallback } = useAgno('sse')
 
 type Msg = { role: 'system' | 'user' | 'assistant'; content: string; ts: number }
 const messages = ref<Msg[]>([])
@@ -188,7 +205,7 @@ const statusPulse = computed(() => {
 /**
  * I18n fallbacks
  */
-const t = (key: string, fallback: string) => fallback
+const t = (_key: string, fallback: string) => fallback
 
 /**
  * Autoscroll on new content
@@ -251,7 +268,7 @@ const onSend = async () => {
         stream: streaming.value,
       })
 
-      // In streaming mode, the composable accumulates in response; use returned content too
+      // Add final assistant message (live bubble disappears when isStreaming becomes false)
       const assistantText = typeof content === 'string' ? content : (response.value || '')
       messages.value.push({ role: 'assistant', content: assistantText, ts: Date.now() })
       await scrollToBottom()

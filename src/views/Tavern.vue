@@ -23,9 +23,9 @@
     <!-- Content Container -->
     <div class="relative z-10 h-full flex flex-col">
       <!-- Header -->
-      <div class="bg-wfrp-gray/80 backdrop-blur-sm border-b border-wfrp-gray-light p-4">
+      <div class="bg-wfrp-gray/80 backdrop-blur-sm border-b border-wfrp-gray-light p-3">
       <div class="flex items-center justify-between">
-        <div class="flex items-center space-x-4">
+        <div class="flex items-center gap-3">
           <BuildingStorefrontIcon class="w-8 h-8 text-wfrp-gold" />
           <div>
             <h1 class="text-xl font-medieval font-semibold text-wfrp-gold">
@@ -35,44 +35,90 @@
               {{ t('tavern.subtitle') }}
             </p>
           </div>
+          <!-- Global tabs -->
+          <nav class="ml-6 hidden md:flex items-center gap-1">
+            <button
+              class="px-3 py-1.5 rounded text-sm"
+              :class="activeTab === 'tavern' ? 'bg-wfrp-gray/60 text-wfrp-gold' : 'text-gray-300 hover:text-wfrp-gold/80'"
+              @click="activeTab = 'tavern'"
+            >
+              Karczma
+            </button>
+            <button
+              class="px-3 py-1.5 rounded text-sm"
+              :class="activeTab === 'conversations' ? 'bg-wfrp-gray/60 text-wfrp-gold' : 'text-gray-300 hover:text-wfrp-gold/80'"
+              @click="activeTab = 'conversations'"
+            >
+              Rozmowy
+            </button>
+            <button
+              class="px-3 py-1.5 rounded text-sm"
+              :class="activeTab === 'agi-chat' ? 'bg-wfrp-gray/60 text-wfrp-gold' : 'text-gray-300 hover:text-wfrp-gold/80'"
+              @click="activeTab = 'agi-chat'"
+            >
+              <SparklesIcon class="w-4 h-4 mr-1 inline" />
+              AGI Chat
+            </button>
+            <button
+              class="px-3 py-1.5 rounded text-sm"
+              :class="activeTab === 'trade' ? 'bg-wfrp-gray/60 text-wfrp-gold' : 'text-gray-300 hover:text-wfrp-gold/80'"
+              @click="activeTab = 'trade'"
+            >
+              Handel
+            </button>
+            <button
+              class="px-3 py-1.5 rounded text-sm"
+              :class="activeTab === 'recruitment' ? 'bg-wfrp-gray/60 text-wfrp-gold' : 'text-gray-300 hover:text-wfrp-gold/80'"
+              @click="activeTab = 'recruitment'"
+            >
+              Rekrutacja
+            </button>
+          </nav>
         </div>
         
-        <div class="flex items-center space-x-2">
+        <div class="flex items-center gap-2">
           <!-- Notification Center -->
           <TavernNotificationCenter />
 
+          <!-- Compact Settings shortcut -->
+          <WfrpButton
+            variant="ghost"
+            size="sm"
+            @click="showSettings = true"
+            :disabled="isLoading"
+            class="hidden sm:inline-flex"
+            title="Ustawienia"
+          >
+            <CogIcon class="w-4 h-4" />
+          </WfrpButton>
+
+          <!-- Dev shortcuts -->
           <WfrpButton
             v-if="isDevelopment"
             variant="ghost"
             size="sm"
             @click="showTestPanel = !showTestPanel"
+            class="hidden lg:inline-flex"
+            title="Panel testów"
           >
-            <BeakerIcon class="w-4 h-4 mr-2" />
-            {{ showTestPanel ? 'Ukryj Testy' : 'Pokaż Testy' }}
+            <BeakerIcon class="w-4 h-4" />
           </WfrpButton>
           <WfrpButton
             v-if="isDevelopment"
             variant="ghost"
             size="sm"
             @click="demoNotifications"
+            class="hidden lg:inline-flex"
+            title="Demo powiadomień"
           >
-            🔔 Demo
-          </WfrpButton>
-          <WfrpButton
-            variant="outline"
-            size="sm"
-            @click="showSettings = true"
-            :disabled="loading"
-          >
-            <CogIcon class="w-4 h-4 mr-2" />
-            {{ t('tavern.settings') }}
+            🔔
           </WfrpButton>
           <WfrpButton
             v-if="!sessionActive"
             variant="primary"
             size="sm"
             @click="startTavernSession"
-            :disabled="loading"
+            :disabled="isLoading"
           >
             <PlayIcon class="w-4 h-4 mr-2" />
             {{ t('tavern.startSession') }}
@@ -82,7 +128,7 @@
             variant="ghost"
             size="sm"
             @click="endTavernSession"
-            :disabled="loading"
+            :disabled="isLoading"
           >
             <StopIcon class="w-4 h-4 mr-2" />
             {{ t('tavern.endSession') }}
@@ -107,7 +153,7 @@
             variant="primary"
             size="lg"
             @click="startTavernSession"
-            :disabled="loading"
+            :disabled="isLoading"
           >
             <PlayIcon class="w-5 h-5 mr-2" />
             {{ t('tavern.startFirstSession') }}
@@ -117,133 +163,224 @@
 
       <!-- Active Session -->
       <div v-else class="flex-1 flex">
-        <!-- Main Tavern Area -->
-        <div class="flex-1 flex flex-col">
-          <!-- Atmosphere Bar -->
-          <div class="bg-wfrp-gray bg-opacity-50 border-b border-wfrp-gray-light p-3">
-            <div class="flex items-center justify-between text-sm">
-              <div class="flex items-center space-x-4">
-                <span class="text-gray-400">{{ t('tavern.atmosphere') }}:</span>
-                <span class="text-wfrp-gold capitalize">{{ currentSession?.atmosphere.mood || 'casual' }}</span>
-                <span class="text-gray-400">•</span>
-                <span class="text-gray-300">{{ t(`tavern.crowdLevel.${currentSession?.atmosphere.crowdLevel || 'moderate'}`) }}</span>
-                <span class="text-gray-400">•</span>
-                <span class="text-gray-300">{{ t(`tavern.timeOfDay.${currentSession?.atmosphere.timeOfDay || 'evening'}`) }}</span>
+        <!-- Main Area switches by global tab -->
+        <div class="flex-1 flex">
+          <!-- Left: Conversation Focus (Primary by default) -->
+          <div class="flex-1 flex flex-col">
+            <!-- Atmosphere Bar (condensed) -->
+            <div class="bg-wfrp-gray/50 border-b border-wfrp-gray-light px-3 py-2 text-xs">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="text-gray-400">{{ t('tavern.atmosphere') }}:</span>
+                  <span class="text-wfrp-gold capitalize">{{ currentSession?.atmosphere.mood || 'casual' }}</span>
+                  <span class="text-gray-600">•</span>
+                  <span class="text-gray-300">{{ t(`tavern.crowdLevel.${currentSession?.atmosphere.crowdLevel || 'moderate'}`) }}</span>
+                  <span class="text-gray-600">•</span>
+                  <span class="text-gray-300">{{ t(`tavern.timeOfDay.${currentSession?.atmosphere.timeOfDay || 'evening'}`) }}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-gray-400">{{ t('tavern.activeNPCs') }}:</span>
+                  <span class="text-wfrp-gold font-semibold">{{ activeNPCs.length }}</span>
+                </div>
               </div>
-              <div class="flex items-center space-x-2">
-                <span class="text-gray-400">{{ t('tavern.activeNPCs') }}:</span>
-                <span class="text-wfrp-gold font-semibold">{{ activeNPCs.length }}</span>
+            </div>
+
+            <!-- Conversation Primary Stage -->
+            <div class="flex-1 overflow-hidden p-4">
+              <div v-if="activeConversations.length === 0" class="h-full flex flex-col items-center justify-center">
+                <ChatBubbleLeftRightIcon class="w-16 h-16 text-gray-600 mb-4" />
+                <h3 class="text-lg font-medium text-gray-300 mb-2">
+                  {{ t('tavern.noConversations') }}
+                </h3>
+                <p class="text-gray-500 mb-4">
+                  {{ t('tavern.waitingForNPCs') }}
+                </p>
+                <WfrpButton
+                  variant="outline"
+                  @click="triggerRandomConversation"
+                  :disabled="isLoading || activeNPCs.length < 2"
+                >
+                  {{ t('tavern.startConversation') }}
+                </WfrpButton>
+              </div>
+  
+              <!-- Multi-conversation grid (only when Conversations tab is active) -->
+              <div v-else v-show="activeTab === 'conversations' || activeTab === 'tavern'" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                <div
+                  v-for="conversation in activeConversations"
+                  :key="conversation.id"
+                  class="bg-wfrp-gray/50 rounded-lg border border-wfrp-gray-light overflow-hidden flex flex-col"
+                >
+                  <!-- Header -->
+                  <div class="flex items-center justify-between px-3 py-2 border-b border-wfrp-gray-light">
+                    <div class="flex items-center gap-2">
+                      <h3 class="font-medium text-wfrp-gold truncate max-w-[22rem]">{{ conversation.topic }}</h3>
+                      <span v-if="conversation.is_private" class="text-xs text-blue-400 bg-blue-900/30 px-2 py-0.5 rounded">
+                        Prywatna
+                      </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span v-if="!conversation.is_private" class="text-[10px] text-gray-400">
+                        {{ isPlayerInConversation(conversation) ? 'Uczestniczysz' : 'Obserwujesz' }}
+                      </span>
+                      <WfrpButton
+                        v-if="!conversation.is_private && !isPlayerInConversation(conversation)"
+                        variant="outline"
+                        size="sm"
+                        @click="joinConversation(conversation.id)"
+                        :disabled="isLoading"
+                      >
+                        👥 Dołącz
+                      </WfrpButton>
+                      <WfrpButton
+                        v-if="conversation.is_private || isPlayerInConversation(conversation)"
+                        :variant="getConversationButtonVariant(conversation)"
+                        size="sm"
+                        @click="leaveConversation(conversation.id)"
+                        :disabled="isLoading"
+                      >
+                        {{ getConversationButtonText(conversation) }}
+                      </WfrpButton>
+                    </div>
+                  </div>
+  
+                  <!-- Chat body -->
+                  <div class="p-3 flex-1 min-h-[340px]">
+                    <ChatPanel
+                      :title="conversation.is_private ? 'Prywatna rozmowa' : 'Rozmowa grupowa'"
+                      domain="npc_chat"
+                      :initial-messages="mapConversationToChatPanel(conversation)"
+                      placeholder="Napisz wiadomość..."
+                      :compact="true"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- AGI Chat tab content -->
+              <div v-show="activeTab === 'agi-chat'" class="h-full">
+                <TavernChatSystem
+                  :npcs="activeNPCs"
+                  :tavern-context="tavernSettings"
+                  @npc-added-to-conversation="handleNPCAddedToConversation"
+                  @npc-removed-from-conversation="handleNPCRemovedFromConversation"
+                  @conversation-event="handleConversationEvent"
+                />
+              </div>
+
+              <!-- Trade tab content -->
+              <div v-show="activeTab === 'trade'" class="space-y-4">
+                <TavernTradePanel />
+              </div>
+
+              <!-- Recruitment tab content -->
+              <div v-show="activeTab === 'recruitment'" class="space-y-4">
+                <TavernRecruitmentPanel />
               </div>
             </div>
           </div>
 
-          <!-- Conversations Area -->
-          <div class="flex-1 overflow-y-auto p-4">
-            <!-- Interactive Dialogue Panel -->
-            <div class="mb-6">
-              <InteractiveDialoguePanel
-                :session-id="currentSession?.id || ''"
-                :available-n-p-cs="activeNPCs"
-              />
-            </div>
-
-            <!-- Trade Panel -->
-            <div class="mb-6">
-              <TavernTradePanel />
-            </div>
-
-            <!-- Recruitment Panel -->
-            <div class="mb-6">
-              <TavernRecruitmentPanel />
-            </div>
-
-            <!-- Test Panel (Development Mode) -->
-            <div v-if="showTestPanel" class="mb-6 space-y-4">
-              <TavernTestPanel :session-id="currentSession?.id || ''" />
-              <TavernPerformanceMonitor />
-            </div>
-
-            <div v-if="activeConversations.length === 0" class="text-center py-12">
-              <ChatBubbleLeftRightIcon class="w-16 h-16 text-gray-600 mx-auto mb-4" />
-              <h3 class="text-lg font-medium text-gray-400 mb-2">
-                {{ t('tavern.noConversations') }}
-              </h3>
-              <p class="text-gray-500 mb-4">
-                {{ t('tavern.waitingForNPCs') }}
-              </p>
-              <WfrpButton
-                variant="outline"
-                @click="triggerRandomConversation"
-                :disabled="loading || activeNPCs.length < 2"
-              >
-                {{ t('tavern.startConversation') }}
-              </WfrpButton>
-            </div>
-
-            <!-- Active Conversations -->
-            <div v-else class="space-y-6">
-              <div
-                v-for="conversation in activeConversations"
-                :key="conversation.id"
-                class="bg-wfrp-gray bg-opacity-50 rounded-lg p-4 border border-wfrp-gray-light"
-              >
-                <div class="flex items-center justify-between mb-3">
-                  <h3 class="font-medium text-wfrp-gold">{{ conversation.topic }}</h3>
-                  <span v-if="conversation.is_private" class="text-xs text-blue-400 bg-blue-900 bg-opacity-30 px-2 py-1 rounded">
-                    Prywatna
-                  </span>
+          <!-- Right: Tools Drawer (secondary) -->
+          <div class="w-96 border-l border-wfrp-gray-light bg-wfrp-gray/30 overflow-y-auto">
+            <div class="p-4 space-y-4">
+              <!-- Status Indicator -->
+              <div class="text-center py-2">
+                <div class="text-sm text-wfrp-gold">
+                  Status: {{ sessionActive ? 'Aktywna' : 'Nieaktywna' }}
                 </div>
+              </div>
 
-                <div class="text-sm text-gray-400 mb-3">
-                  Uczestnicy: {{ conversation.participants?.map(p => p.name).join(', ') }}
+              <!-- NPCs in Tavern -->
+              <WfrpCard :title="t('tavern.npcsInTavern')" padding="sm">
+                <div v-if="activeNPCs.length === 0" class="text-center py-4">
+                  <p class="text-gray-400 text-sm">{{ t('tavern.noNPCs') }}</p>
+                  <WfrpButton
+                    variant="outline"
+                    size="sm"
+                    class="mt-2"
+                    @click="addNPCToTavern"
+                    :disabled="isLoading"
+                  >
+                    {{ t('tavern.addNPC') }}
+                  </WfrpButton>
                 </div>
-
-                <!-- Unified Chat Panel powered by AGNO -->
-                <ChatPanel
-                  :title="conversation.is_private ? 'Prywatna rozmowa' : 'Rozmowa grupowa'"
-                  domain="npc_chat"
-                  :initial-messages="mapConversationToChatPanel(conversation)"
-                  placeholder="Napisz wiadomość..."
-                />
-
-                <div class="mt-3 flex justify-between items-center">
-                  <div class="flex space-x-2">
-                    <WfrpButton
-                      v-if="!conversation.is_private && !isPlayerInConversation(conversation)"
-                      variant="outline"
-                      size="sm"
-                      @click="joinConversation(conversation.id)"
-                      :disabled="loading"
-                    >
-                      👥 Dołącz
-                    </WfrpButton>
-                    <WfrpButton
-                      v-if="conversation.is_private || isPlayerInConversation(conversation)"
-                      :variant="getConversationButtonVariant(conversation)"
-                      size="sm"
-                      @click="leaveConversation(conversation.id)"
-                      :disabled="loading"
-                    >
-                      {{ getConversationButtonText(conversation) }}
-                    </WfrpButton>
-                  </div>
-
-                  <!-- Player participation indicator -->
-                  <div v-if="!conversation.is_private" class="text-xs">
-                    <span
-                      v-if="isPlayerInConversation(conversation)"
-                      class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-green-900 bg-opacity-30 text-green-400"
-                    >
-                      🎭 Uczestniczysz
-                    </span>
-                    <span
-                      v-else
-                      class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-900 bg-opacity-30 text-gray-400"
-                    >
-                      👁️ Obserwujesz
-                    </span>
+                <div v-else class="space-y-2">
+                  <div
+                    v-for="npc in activeNPCs"
+                    :key="npc.id"
+                    class="bg-wfrp-gray bg-opacity-50 rounded-lg p-3 border border-wfrp-gray-light"
+                  >
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <h4 class="font-medium text-wfrp-gold">{{ npc.name }}</h4>
+                        <p class="text-sm text-gray-400">{{ npc.career }} ({{ npc.race }})</p>
+                        <p class="text-xs text-gray-500 mt-1">{{ npc.description }}</p>
+                      </div>
+                      <div class="flex flex-wrap gap-1">
+                        <WfrpButton variant="ghost" size="sm" @click="interactWithNPC(npc.id)">💬 Rozmawiaj</WfrpButton>
+                        <WfrpButton variant="ghost" size="sm" @click="buyDrink(npc)" :disabled="isLoading" class="text-xs">🍺 Drink</WfrpButton>
+                        <WfrpButton variant="ghost" size="sm" @click="askForGossip(npc)" :disabled="isLoading" class="text-xs">👂 Plotki</WfrpButton>
+                        <WfrpButton v-if="npc.career === 'Kupiec'" variant="ghost" size="sm" @click="proposeTrade(npc)" :disabled="isLoading" class="text-xs">💰 Handel</WfrpButton>
+                        <WfrpButton v-if="['Najemnik', 'Weteran'].includes(npc.career)" variant="ghost" size="sm" @click="challengeToGame(npc)" :disabled="isLoading" class="text-xs">🎲 Kości</WfrpButton>
+                        <WfrpButton variant="ghost" size="sm" @click="removeNPCFromTavern(npc.id)" class="text-red-400 hover:text-red-300 text-xs">❌ Usuń</WfrpButton>
+                      </div>
+                    </div>
                   </div>
                 </div>
+
+                <!-- Add More NPCs Button -->
+                <div class="mt-3 text-center">
+                  <WfrpButton
+                    variant="outline"
+                    size="sm"
+                    @click="addNPCToTavern"
+                    :disabled="isLoading || activeNPCs.length >= 8"
+                  >
+                    <UserPlusIcon class="w-4 h-4 mr-1" />
+                    {{ activeNPCs.length >= 8 ? 'Karczma pełna' : 'Dodaj NPC' }}
+                  </WfrpButton>
+                </div>
+              </WfrpCard>
+
+              <!-- Recent Events -->
+              <WfrpCard :title="t('tavern.recentEvents')" padding="sm">
+                <div v-if="tavernEvents.length === 0" class="text-center py-4">
+                  <p class="text-gray-400 text-sm">{{ t('tavern.noEvents') }}</p>
+                </div>
+                <div v-else class="space-y-2 max-h-48 overflow-y-auto">
+                  <div
+                    v-for="event in tavernEvents.slice(0, 10)"
+                    :key="event.id"
+                    class="p-2 rounded bg-wfrp-dark bg-opacity-50 text-sm"
+                  >
+                    <div class="flex items-start justify-between">
+                      <div class="flex-1">
+                        <p class="text-gray-300">{{ event.description }}</p>
+                        <p class="text-xs text-gray-500 mt-1">
+                          {{ formatTime(event.timestamp) }}
+                        </p>
+                      </div>
+                      <div v-if="event.type" class="ml-2">
+                        <span
+                          class="inline-block w-2 h-2 rounded-full"
+                          :class="{
+                            'bg-green-500': event.type === 'arrival',
+                            'bg-red-500': event.type === 'departure',
+                            'bg-blue-500': event.type === 'conversation',
+                            'bg-yellow-500': event.type === 'event',
+                            'bg-purple-500': event.type === 'interaction'
+                          }"
+                        ></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </WfrpCard>
+
+              <!-- Optional Dev/Test Tools -->
+              <div v-if="showTestPanel" class="space-y-4">
+                <TavernTestPanel :session-id="currentSession?.id || ''" />
+                <TavernPerformanceMonitor />
               </div>
             </div>
           </div>
@@ -267,7 +404,7 @@
                   size="sm"
                   class="mt-2"
                   @click="addNPCToTavern"
-                  :disabled="loading"
+                  :disabled="isLoading"
                 >
                   {{ t('tavern.addNPC') }}
                 </WfrpButton>
@@ -298,7 +435,7 @@
                         variant="ghost"
                         size="sm"
                         @click="buyDrink(npc)"
-                        :disabled="loading"
+                        :disabled="isLoading"
                         class="text-xs"
                       >
                         🍺 Drink
@@ -308,7 +445,7 @@
                         variant="ghost"
                         size="sm"
                         @click="askForGossip(npc)"
-                        :disabled="loading"
+                        :disabled="isLoading"
                         class="text-xs"
                       >
                         👂 Plotki
@@ -319,7 +456,7 @@
                         variant="ghost"
                         size="sm"
                         @click="proposeTrade(npc)"
-                        :disabled="loading"
+                        :disabled="isLoading"
                         class="text-xs"
                       >
                         💰 Handel
@@ -330,7 +467,7 @@
                         variant="ghost"
                         size="sm"
                         @click="challengeToGame(npc)"
-                        :disabled="loading"
+                        :disabled="isLoading"
                         class="text-xs"
                       >
                         🎲 Kości
@@ -355,7 +492,7 @@
                   variant="outline"
                   size="sm"
                   @click="addNPCToTavern"
-                  :disabled="loading || activeNPCs.length >= 8"
+                  :disabled="isLoading || activeNPCs.length >= 8"
                 >
                   <UserPlusIcon class="w-4 h-4 mr-1" />
                   {{ activeNPCs.length >= 8 ? 'Karczma pełna' : 'Dodaj NPC' }}
@@ -444,6 +581,7 @@ const TavernNotificationCenter = defineAsyncComponent(() => import('@/components
 const TavernPerformanceMonitor = defineAsyncComponent(() => import('@/components/tavern/TavernPerformanceMonitor.vue'))
 const TavernTradePanel = defineAsyncComponent(() => import('@/components/tavern/TavernTradePanel.vue'))
 const TavernRecruitmentPanel = defineAsyncComponent(() => import('@/components/tavern/TavernRecruitmentPanel.vue'))
+const TavernChatSystem = defineAsyncComponent(() => import('@/components/tavern/TavernChatSystem.vue'))
 import WfrpLoadingSpinner from '@/components/ui/WfrpLoadingSpinner.vue'
 import WfrpErrorBoundary from '@/components/ui/WfrpErrorBoundary.vue'
 import {
@@ -453,7 +591,8 @@ import {
   PlayIcon,
   StopIcon,
   UserPlusIcon,
-  BeakerIcon
+  BeakerIcon,
+  SparklesIcon
 } from '@heroicons/vue/24/outline'
 
 // Composables
@@ -469,6 +608,8 @@ const showSettings = ref(false)
 const sessionActive = ref(false)
 const isDevelopment = ref(true) // Zawsze włączone dla testów
 const showTestPanel = ref(false)
+// Global navigation tabs: tavern (default), conversations, agi-chat, trade, recruitment
+const activeTab = ref<'tavern' | 'conversations' | 'agi-chat' | 'trade' | 'recruitment'>('tavern')
 const activeNPCs = ref([])
 const activeConversations = ref([])
 const currentSession = ref(null)
@@ -515,6 +656,60 @@ const getConversationButtonVariant = (conversation: any) => {
     return 'ghost'
   }
   return isPlayerInConversation(conversation) ? 'ghost' : 'outline'
+}
+
+// AGI Chat System Event Handlers
+const handleNPCAddedToConversation = (npc: any) => {
+  console.log('NPC added to conversation:', npc.name)
+  // Add event to tavern events
+  tavernEvents.value.unshift({
+    id: `npc-join-${Date.now()}`,
+    type: 'conversation',
+    description: `${npc.name} dołączył do rozmowy`,
+    timestamp: Date.now(),
+    participants: [npc.id],
+    impact: 'minor'
+  })
+}
+
+const handleNPCRemovedFromConversation = (npcId: string) => {
+  const npc = activeNPCs.value.find((n: any) => n.id === npcId)
+  if (npc) {
+    console.log('NPC removed from conversation:', npc.name)
+    // Add event to tavern events
+    tavernEvents.value.unshift({
+      id: `npc-leave-${Date.now()}`,
+      type: 'conversation',
+      description: `${npc.name} opuścił rozmowę`,
+      timestamp: Date.now(),
+      participants: [npcId],
+      impact: 'minor'
+    })
+  }
+}
+
+const handleConversationEvent = (event: any) => {
+  console.log('Conversation event:', event)
+  // Add event to tavern events
+  tavernEvents.value.unshift({
+    id: `conv-event-${Date.now()}`,
+    type: event.type || 'conversation',
+    description: event.description,
+    timestamp: Date.now(),
+    participants: event.affectedNPCs || event.participants || [],
+    impact: event.impact || 'minor'
+  })
+
+  // Trigger notification if it's a significant event
+  if (event.impact === 'major' || event.type === 'brawl') {
+    notifications.addNotification({
+      id: `event-${Date.now()}`,
+      type: 'event',
+      title: 'Wydarzenie w karczmie',
+      message: event.description,
+      timestamp: Date.now()
+    })
+  }
 }
 
 // Methods
@@ -1649,7 +1844,8 @@ const mapConversationToChatPanel = (conversation: any) => {
       content: `Rozmowa: ${conversation?.topic || 'Karczma'} — NPC będą odpowiadać w klimacie WFRP.`,
     })
   }
-  return mapped
+  // Performance: keep only the last 30 messages per tile to render multiple chats smoothly
+  return mapped.slice(-30)
 }
 
 // Random events system

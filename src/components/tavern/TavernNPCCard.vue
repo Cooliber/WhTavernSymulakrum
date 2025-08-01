@@ -45,11 +45,21 @@
           {{ npc.race }} • {{ npc.career }}
         </p>
         
-        <!-- Current Activity -->
-        <div v-if="currentActivity" class="mt-1">
-          <p class="text-xs text-gray-500 italic">
-            {{ currentActivity }}
-          </p>
+        <!-- Enhanced NPC Status -->
+        <div class="mt-2 space-y-1">
+          <!-- Current Activity with AI-generated context -->
+          <div v-if="currentActivity" class="flex items-center space-x-2">
+            <component :is="getActivityIcon()" class="w-3 h-3 text-gray-400" />
+            <p class="text-xs text-gray-500 italic">
+              {{ currentActivity }}
+            </p>
+          </div>
+
+          <!-- AI-Enhanced Mood Description -->
+          <div class="flex items-center space-x-2">
+            <span class="text-xs text-gray-400">{{ t('tavern.mood') }}:</span>
+            <span class="text-xs" :class="moodTextClass">{{ moodDescription }}</span>
+          </div>
         </div>
 
         <!-- Personality Traits (expandable) -->
@@ -98,8 +108,17 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from '@/composables/useI18n'
-import type { TavernNPC, NPCRelationship } from '@/types/tavern'
-import { ChatBubbleLeftRightIcon, XMarkIcon } from '@heroicons/vue/24/outline'
+import type { TavernNPC } from '@/types/tavern'
+import {
+  ChatBubbleLeftRightIcon,
+  XMarkIcon,
+  UserIcon,
+  CurrencyDollarIcon,
+  BookOpenIcon,
+  EyeIcon,
+  BeakerIcon,
+  ChatBubbleOvalLeftIcon
+} from '@heroicons/vue/24/outline'
 
 interface Props {
   npc: TavernNPC
@@ -213,6 +232,44 @@ const currentActivity = computed(() => {
   
   return activities[Math.abs(hash) % activities.length]
 })
+
+// Enhanced AI-driven computed properties
+const moodDescription = computed(() => {
+  const moodDescriptions: Record<string, string> = {
+    friendly: 'Uśmiechnięty i otwarty',
+    neutral: 'Spokojny i obserwujący',
+    suspicious: 'Podejrzliwy i czujny',
+    hostile: 'Napięty i agresywny',
+    drunk: 'Podchmielony i gadatliwy',
+    melancholic: 'Smutny i zamyślony',
+    excited: 'Podekscytowany i energiczny'
+  }
+  return moodDescriptions[props.npc.current_mood] || 'Nieczytelny'
+})
+
+const moodTextClass = computed(() => {
+  const moodClasses: Record<string, string> = {
+    friendly: 'text-green-400',
+    neutral: 'text-gray-400',
+    suspicious: 'text-yellow-400',
+    hostile: 'text-red-400',
+    drunk: 'text-purple-400',
+    melancholic: 'text-blue-400',
+    excited: 'text-orange-400'
+  }
+  return moodClasses[props.npc.current_mood] || 'text-gray-400'
+})
+
+const getActivityIcon = () => {
+  const activity = currentActivity.value
+  if (activity.includes('piwo') || activity.includes('popija')) return UserIcon
+  if (activity.includes('monety') || activity.includes('liczy')) return CurrencyDollarIcon
+  if (activity.includes('czyta') || activity.includes('list')) return BookOpenIcon
+  if (activity.includes('obserwuje') || activity.includes('słucha')) return EyeIcon
+  if (activity.includes('ostrzą') || activity.includes('broń')) return BeakerIcon
+  if (activity.includes('rozmawia') || activity.includes('opowiada')) return ChatBubbleOvalLeftIcon
+  return UserIcon
+}
 
 // Methods
 const relationshipColorClass = (type: string): string => {
