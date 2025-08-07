@@ -86,6 +86,7 @@ export type LocationType =
   | 'castle'
   | 'temple'
   | 'market'
+  | 'unknown'  // ✅ DODANO BRAKUJĄCY TYP
 
 export interface NPC {
   id: string
@@ -106,6 +107,12 @@ export type NPCMood =
   | 'drunk'
   | 'melancholic'
   | 'excited'
+  | 'fearful'      // ✅ DODANO
+  | 'bored'        // ✅ DODANO
+  | 'mysterious'   // ✅ DODANO
+  | 'happy'        // ✅ DODANO
+  | 'sad'          // ✅ DODANO
+  | 'angry'        // ✅ DODANO
 
 export interface GameEvent {
   id: string
@@ -174,6 +181,7 @@ export interface ResponseMetadata {
   error?: boolean
   processingTime?: number
   tokens?: number
+  cached?: boolean
 }
 
 // System pamięci
@@ -385,51 +393,4 @@ export interface AGIMetrics {
   userSatisfaction?: number
 }
 
-// Eksport wszystkich typów
-export type {
-  // Podstawowe
-  BaseAgent,
-  AgentRole,
-  AgentCapability,
-  
-  // Kontekst
-  ConversationContext,
-  SessionMood,
-  TimeOfDay,
-  Weather,
-  Location,
-  LocationType,
-  
-  // NPC i wydarzenia
-  NPC,
-  NPCMood,
-  GameEvent,
-  EventType,
-  PlayerAction,
-  
-  // Intencje i odpowiedzi
-  UserIntent,
-  IntentType,
-  IntentEntities,
-  AgentResponse,
-  ResponseMetadata,
-  
-  // Pamięć
-  MemoryEntry,
-  MemoryType,
-  MemoryCluster,
-  ConversationTurn,
-  
-  // Przygody
-  DynamicAdventure,
-  AdventureTheme,
-  AdventureScene,
-  SceneType,
-  Challenge,
-  ChallengeType,
-  
-  // Konfiguracja
-  PlayerPreferences,
-  AGISystemConfig,
-  AGIMetrics
-}
+// ✅ USUNIĘTO DUPLIKATY EKSPORTÓW - wszystkie typy są już eksportowane jako export interface/type

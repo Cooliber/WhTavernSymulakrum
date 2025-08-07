@@ -194,6 +194,21 @@ export const pl = {
     situation: 'Sytuacja',
     noConversationsYet: 'Brak rozmów',
     export: 'Eksportuj',
+
+    // Enhanced Tavern Chat System
+    availableNPCs: 'Dostępne Postacie',
+    inConversation: 'W Rozmowie',
+    quickActions: 'Szybkie Akcje',
+    randomEvent: 'Losowe Wydarzenie',
+    groupTalk: 'Rozmowa Grupowa',
+    welcomeTitle: 'Rozpocznij Rozmowę',
+    welcomeDescription: 'Dodaj postacie do rozmowy i zacznij interakcję',
+    startConversation: 'Rozpocznij Rozmowę',
+    placeholder: 'Napisz wiadomość...',
+    enterToSend: 'Enter - wyślij',
+    typing: 'pisze',
+    npcsActive: 'aktywnych NPC',
+    messages: 'wiadomości'
   },
 
   // Tavern
@@ -218,10 +233,69 @@ export const pl = {
     noEvents: 'Brak wydarzeń',
     settingsComingSoon: 'Ustawienia karczmy będą dostępne wkrótce.',
 
+    // Enhanced Chat System - moved to separate chat section
+
     // Loading states
     loading: {
       title: 'Ładowanie karczmy...',
       subtitle: 'Przygotowywanie atmosfery Starego Świata',
+    },
+
+    // Living Tavern Panel
+    livingPanel: {
+      title: 'Żywa Tawerna',
+      active: 'Aktywna',
+      inactive: 'Nieaktywna',
+      eventFeed: 'Kanał Wydarzeń',
+      noEvents: 'Brak wydarzeń',
+      gossip: 'Plotki',
+      noGossip: 'Brak plotek',
+      quickActions: 'Szybkie Akcje',
+      randomEvent: 'Losowe Wydarzenie',
+      addStranger: 'Dodaj Nieznajomego',
+      startBrawl: 'Rozpocznij Bójkę',
+      changeWeather: 'Zmień Pogodę',
+      statistics: 'Statystyki',
+      totalEvents: 'Wydarzenia',
+      activeNPCs: 'Aktywne NPC',
+      sessionTime: 'Czas sesji',
+      participants: 'Uczestnicy'
+    },
+
+    // Quest Board
+    questBoard: {
+      title: 'Tablica Ogłoszeń',
+      empty: 'Tablica jest pusta',
+      emptyDescription: 'Brak dostępnych zadań. Wygeneruj nowe ogłoszenia.',
+      generateFirst: 'Wygeneruj pierwsze zadanie',
+      reward: 'Nagroda',
+      description: 'Opis',
+      location: 'Lokalizacja',
+      timeLimit: 'Limit czasu',
+      requirements: 'Wymagania',
+      contact: 'Kontakt',
+      notes: 'Uwagi',
+      useForSession: 'Użyj w sesji',
+      export: 'Eksportuj',
+      types: {
+        combat: 'Walka',
+        investigation: 'Śledztwo',
+        escort: 'Eskorta',
+        rescue: 'Ratunek',
+        mystery: 'Tajemnica'
+      },
+      difficulty: {
+        easy: 'Łatwe',
+        medium: 'Średnie',
+        hard: 'Trudne',
+        extreme: 'Ekstremalne'
+      }
+    },
+
+    // Analytics
+    analytics: {
+      title: 'Analityka Taverny',
+      lastUpdate: 'Ostatnia aktualizacja'
     },
 
     // Crowd levels
@@ -248,6 +322,13 @@ export const pl = {
       tense: 'napięta',
       mysterious: 'tajemnicza',
       casual: 'swobodna',
+      friendly: 'Przyjazny',
+      neutral: 'Neutralny',
+      suspicious: 'Podejrzliwy',
+      hostile: 'Wrogi',
+      drunk: 'Pijany',
+      melancholic: 'Melancholijny',
+      excited: 'Podekscytowany',
       festive: 'świąteczna',
       somber: 'ponura',
     },
@@ -370,8 +451,8 @@ export const pl = {
       availability: 'Dostępność',
     },
 
-    // AGI Chat System
-    chat: {
+    // AGI Chat System - moved to main chat section
+    agiChat: {
       title: 'Rozmowy AGI',
       activeNPCs: 'aktywnych BN',
       availableNPCs: 'Dostępne BN',
@@ -425,6 +506,210 @@ export const pl = {
       startRecording: 'Rozpocznij nagrywanie',
       stopRecording: 'Zatrzymaj nagrywanie'
     },
+  },
+
+  // UI Components
+  ui: {
+    // Notifications
+    notifications: {
+      dismiss: 'Zamknij',
+      success: 'Sukces',
+      error: 'Błąd',
+      warning: 'Ostrzeżenie',
+      info: 'Informacja',
+      actions: {
+        retry: 'Spróbuj ponownie',
+        report: 'Zgłoś problem',
+        dismiss: 'Zamknij',
+        viewDetails: 'Zobacz szczegóły'
+      },
+      errors: {
+        unknown: 'Wystąpił nieznany błąd',
+        network: 'Błąd połączenia sieciowego',
+        timeout: 'Przekroczono limit czasu',
+        badRequest: 'Nieprawidłowe żądanie',
+        unauthorized: 'Brak autoryzacji',
+        forbidden: 'Brak uprawnień',
+        notFound: 'Nie znaleziono zasobu',
+        rateLimited: 'Przekroczono limit żądań',
+        serverError: 'Błąd serwera',
+        httpError: 'Błąd HTTP {status}',
+        parseError: 'Błąd parsowania danych',
+        aiError: 'Błąd systemu AI',
+        supabaseError: 'Błąd bazy danych',
+        openrouterError: 'Błąd API OpenRouter'
+      }
+    },
+
+    // Tooltips
+    tooltips: {
+      dragToMove: 'Przeciągnij aby przenieść',
+      clickToSelect: 'Kliknij aby wybrać',
+      doubleClickToEdit: 'Podwójne kliknięcie aby edytować',
+      rightClickForOptions: 'Prawy klik dla opcji',
+      keyboardShortcut: 'Skrót klawiszowy',
+      moreOptions: 'Więcej opcji',
+      close: 'Zamknij',
+      minimize: 'Minimalizuj',
+      maximize: 'Maksymalizuj',
+      help: 'Pomoc',
+      settings: 'Ustawienia'
+    },
+
+    // Drag and Drop
+    dragDrop: {
+      dropHere: 'Upuść tutaj',
+      dragToReorder: 'Przeciągnij aby zmienić kolejność',
+      invalidType: 'Nieprawidłowy typ elementu',
+      maxItemsReached: 'Osiągnięto maksymalną liczbę elementów',
+      emptyZone: 'Przeciągnij elementy tutaj',
+      emptyHint: 'Lub kliknij aby dodać ręcznie'
+    },
+
+    // Loading States
+    loading: {
+      default: 'Ładowanie...',
+      sigmarBlessing: 'Sigmar błogosławi...',
+      preparing: 'Przygotowywanie...',
+      summoning: 'Wzywanie duchów...',
+      brewing: 'Mieszanie eliksirów...',
+      sharpening: 'Ostrzenie mieczy...',
+      reading: 'Czytanie run...',
+      mapping: 'Sprawdzanie map...',
+      thinking: 'AI myśli...',
+      generating: 'Generowanie...',
+      saving: 'Zapisywanie...',
+      connecting: 'Łączenie...'
+    },
+
+    // Common Actions
+    actions: {
+      add: 'Dodaj',
+      remove: 'Usuń',
+      edit: 'Edytuj',
+      save: 'Zapisz',
+      cancel: 'Anuluj',
+      confirm: 'Potwierdź',
+      delete: 'Usuń',
+      duplicate: 'Duplikuj',
+      copy: 'Kopiuj',
+      paste: 'Wklej',
+      cut: 'Wytnij',
+      undo: 'Cofnij',
+      redo: 'Ponów',
+      refresh: 'Odśwież',
+      reload: 'Przeładuj',
+      reset: 'Resetuj',
+      clear: 'Wyczyść',
+      search: 'Szukaj',
+      filter: 'Filtruj',
+      sort: 'Sortuj',
+      export: 'Eksportuj',
+      import: 'Importuj',
+      print: 'Drukuj',
+      share: 'Udostępnij',
+      download: 'Pobierz',
+      upload: 'Prześlij'
+    },
+
+    // Confirmation Dialogs
+    confirmations: {
+      deleteNPC: 'Czy na pewno chcesz usunąć tego NPC?',
+      clearConversation: 'Czy na pewno chcesz wyczyścić całą rozmowę?',
+      removeFromConversation: 'Czy na pewno chcesz usunąć tego NPC z rozmowy?',
+      resetSettings: 'Czy na pewno chcesz zresetować ustawienia?',
+      discardChanges: 'Czy na pewno chcesz odrzucić niezapisane zmiany?',
+      overwriteFile: 'Plik już istnieje. Czy chcesz go nadpisać?',
+      permanentAction: 'Ta akcja jest nieodwracalna. Czy kontynuować?'
+    },
+
+    // Keyboard Shortcuts
+    shortcuts: {
+      categories: {
+        general: 'Ogólne',
+        navigation: 'Nawigacja',
+        chat: 'Rozmowy',
+        npc: 'NPC',
+        tavern: 'Karczma',
+        accessibility: 'Dostępność'
+      },
+      help: 'Pokaż pomoc',
+      settings: 'Otwórz ustawienia',
+      sendMessage: 'Wyślij wiadomość',
+      newLine: 'Nowa linia',
+      clearChat: 'Wyczyść rozmowę',
+      addNPC: 'Dodaj NPC',
+      randomEvent: 'Losowe wydarzenie',
+      tabTavern: 'Zakładka Karczma',
+      tabChat: 'Zakładka AGI Chat',
+      tabTrade: 'Zakładka Handel',
+      focusSearch: 'Fokus na wyszukiwanie',
+      escape: 'Zamknij/Anuluj'
+    },
+
+    // UI Reliability
+    reliability: {
+      // Overall metrics
+      overallReliability: 'Ogólna niezawodność',
+      activeComponents: 'Aktywne komponenty',
+      performanceScore: 'Wynik wydajności',
+      errorRate: 'Wskaźnik błędów',
+
+      // Connection status
+      connectionStatus: 'Status połączenia',
+      connected: 'Połączony',
+      disconnected: 'Rozłączony',
+      lastSync: 'Ostatnia synchronizacja',
+      pendingUpdates: 'Oczekujące aktualizacje',
+
+      // Performance metrics
+      performanceMetrics: 'Metryki wydajności',
+      avgSyncTime: 'Średni czas sync',
+      updatesPerSecond: 'Aktualizacji/s',
+      syncErrorRate: 'Wskaźnik błędów sync',
+      activeSubscriptions: 'Aktywne subskrypcje',
+
+      // Component metrics
+      lastRender: 'Ostatnie renderowanie',
+      avgRenderTime: 'Średni czas renderowania',
+      memoryUsage: 'Użycie pamięci',
+      domNodes: 'Węzły DOM',
+      eventListeners: 'Event listenery',
+
+      // Error handling
+      errorBoundaries: 'Granice błędów',
+      errorsHandled: 'Obsłużone błędy',
+      recentErrors: 'Ostatnie błędy',
+
+      // Workflow
+      currentWorkflow: 'Bieżący workflow',
+      hasActiveWorkflow: 'Ma aktywny workflow',
+      currentStep: 'Bieżący krok',
+      progress: 'Postęp',
+      autoSave: 'Automatyczny zapis',
+      autoSaveEnabled: 'Auto-zapis włączony',
+      lastSave: 'Ostatni zapis',
+      recoveryPoints: 'Punkty odzyskiwania',
+      sessionPersistence: 'Trwałość sesji',
+      dataConsistency: 'Spójność danych',
+      crossTabSync: 'Sync między kartami',
+      consistent: 'Spójne',
+      active: 'Aktywne',
+
+      // Actions
+      runReliabilityTest: 'Uruchom test niezawodności',
+      forceSync: 'Wymuś synchronizację',
+      clearPerformanceData: 'Wyczyść dane wydajności',
+      exportReport: 'Eksportuj raport',
+      apply: 'Zastosuj',
+
+      // Priority
+      priority: {
+        low: 'Niski',
+        medium: 'Średni',
+        high: 'Wysoki'
+      }
+    }
   },
 
   // Campaigns
@@ -1766,69 +2051,7 @@ export const pl = {
     contagion_system: 'System zarażania'
   },
 
-  // UI Reliability
-  ui: {
-    // Overall metrics
-    overallReliability: 'Ogólna niezawodność',
-    activeComponents: 'Aktywne komponenty',
-    performanceScore: 'Wynik wydajności',
-    errorRate: 'Wskaźnik błędów',
-
-    // Connection status
-    connectionStatus: 'Status połączenia',
-    connected: 'Połączony',
-    disconnected: 'Rozłączony',
-    lastSync: 'Ostatnia synchronizacja',
-    pendingUpdates: 'Oczekujące aktualizacje',
-
-    // Performance metrics
-    performanceMetrics: 'Metryki wydajności',
-    avgSyncTime: 'Średni czas sync',
-    updatesPerSecond: 'Aktualizacji/s',
-    syncErrorRate: 'Wskaźnik błędów sync',
-    activeSubscriptions: 'Aktywne subskrypcje',
-
-    // Component metrics
-    lastRender: 'Ostatnie renderowanie',
-    avgRenderTime: 'Średni czas renderowania',
-    memoryUsage: 'Użycie pamięci',
-    domNodes: 'Węzły DOM',
-    eventListeners: 'Event listenery',
-
-    // Error handling
-    errorBoundaries: 'Granice błędów',
-    errorsHandled: 'Obsłużone błędy',
-    recentErrors: 'Ostatnie błędy',
-
-    // Workflow
-    currentWorkflow: 'Bieżący workflow',
-    hasActiveWorkflow: 'Ma aktywny workflow',
-    currentStep: 'Bieżący krok',
-    progress: 'Postęp',
-    autoSave: 'Automatyczny zapis',
-    autoSaveEnabled: 'Auto-zapis włączony',
-    lastSave: 'Ostatni zapis',
-    recoveryPoints: 'Punkty odzyskiwania',
-    sessionPersistence: 'Trwałość sesji',
-    dataConsistency: 'Spójność danych',
-    crossTabSync: 'Sync między kartami',
-    consistent: 'Spójne',
-    active: 'Aktywne',
-
-    // Actions
-    runReliabilityTest: 'Uruchom test niezawodności',
-    forceSync: 'Wymuś synchronizację',
-    clearPerformanceData: 'Wyczyść dane wydajności',
-    exportReport: 'Eksportuj raport',
-    apply: 'Zastosuj',
-
-    // Priority
-    priority: {
-      low: 'Niski',
-      medium: 'Średni',
-      high: 'Wysoki'
-    }
-  },
+  // UI Reliability - moved to main ui section
 
   // Components
   components: {

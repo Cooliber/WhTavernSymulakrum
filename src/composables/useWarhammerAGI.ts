@@ -106,6 +106,11 @@ export function useWarhammerAGI() {
         temperature: 0.3,
         maxTokens: 1500
       },
+      'combat-manager': {  // ✅ DODANO BRAKUJĄCEGO AGENTA
+        model: 'anthropic/claude-3-haiku',
+        temperature: 0.6,
+        maxTokens: 1200
+      },
       'story-weaver': {
         model: 'anthropic/claude-3-opus',
         temperature: 0.9,

@@ -7,6 +7,7 @@ export const wfrpNPCTemplates: Omit<TavernNPC, 'id' | 'created_at'>[] = [
     name: 'Heinrich Goldstein',
     race: 'Człowiek',
     career: 'Kupiec',
+    profession: 'Kupiec',
     personality: {
       traits: {
         openness: 7,
@@ -63,6 +64,7 @@ export const wfrpNPCTemplates: Omit<TavernNPC, 'id' | 'created_at'>[] = [
     name: 'Grimm Żelaznobrody',
     race: 'Krasnolud',
     career: 'Wojownik',
+    profession: 'Wojownik',
     personality: {
       traits: {
         openness: 4,
@@ -119,6 +121,7 @@ export const wfrpNPCTemplates: Omit<TavernNPC, 'id' | 'created_at'>[] = [
     name: 'Rosie Zielonopolska',
     race: 'Niziołek',
     career: 'Karczmarz',
+    profession: 'Karczmarz',
     personality: {
       traits: {
         openness: 6,
@@ -175,6 +178,7 @@ export const wfrpNPCTemplates: Omit<TavernNPC, 'id' | 'created_at'>[] = [
     name: 'Magister Wilhelm von Bildhofen',
     race: 'Człowiek',
     career: 'Uczony',
+    profession: 'Uczony',
     personality: {
       traits: {
         openness: 10,
@@ -231,6 +235,7 @@ export const wfrpNPCTemplates: Omit<TavernNPC, 'id' | 'created_at'>[] = [
     name: 'Kapitan Klaus Richter',
     race: 'Człowiek',
     career: 'Żołnierz',
+    profession: 'Żołnierz',
     personality: {
       traits: {
         openness: 5,
@@ -287,6 +292,7 @@ export const wfrpNPCTemplates: Omit<TavernNPC, 'id' | 'created_at'>[] = [
     name: 'Aelindra Moonwhisper',
     race: 'Elf',
     career: 'Mag',
+    profession: 'Mag',
     personality: {
       traits: {
         openness: 9,

@@ -30,6 +30,7 @@ interface DialogueContext {
   conversation_history: any[]
   topic?: string
   mood?: string
+  relationships?: Record<string, string> // ✅ DODANO BRAKUJĄCĄ WŁAŚCIWOŚĆ
 }
 
 interface DialogueResponse {

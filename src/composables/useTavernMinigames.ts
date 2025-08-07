@@ -54,7 +54,7 @@ export const useTavernMinigames = () => {
   const startDiceGame = async (
     sessionId: string,
     npcId: string,
-    stakes: { type: string; amount: number }
+    stakes: { type: "coins" | "items" | "reputation"; amount: number }  // ✅ NAPRAWIONO TYP
   ): Promise<string | null> => {
     try {
       const gameState: DiceGameState = {
@@ -204,7 +204,7 @@ export const useTavernMinigames = () => {
   const startDrinkingContest = async (
     sessionId: string,
     npcId: string,
-    stakes: { type: string; amount: number }
+    stakes: { type: "coins" | "items" | "reputation"; amount: number }  // ✅ NAPRAWIONO TYP
   ): Promise<string | null> => {
     try {
       const gameState: DrinkingContestState = {

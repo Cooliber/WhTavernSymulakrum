@@ -1,4 +1,5 @@
 import { ref, computed, onBeforeUnmount } from 'vue'
+import { sseRequest } from '@/utils/sseClient'
 
 type ChatMode = 'json' | 'sse'
 
@@ -144,111 +145,57 @@ export function useAgno(mode: ChatMode = 'json') {
       return state.value.response
     }
   
-    // streaming path
+    // streaming path via shared utility
     status.value = 'connecting'
     state.value.isStreaming = true
     lastChunkAt.value = Date.now()
     armIdleTimer()
     console.info('[useAgno] connect (SSE)')
-  
-    const res = await fetch(url.toString(), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'text/event-stream',
-      },
-      body: JSON.stringify(body),
-      signal: abortController.signal,
-    })
-    if (!res.ok || !res.body) {
-      const text = await res.text().catch(() => '')
-      throw new Error(`agno-chat stream error: ${res.status} - ${text}`)
-    }
 
-    const reader = res.body.getReader()
-    const decoder = new TextDecoder()
-    let buffer = ''
     status.value = 'streaming'
     let gotFirstToken = false
-  
-    while (true) {
-      const { value, done } = await reader.read()
-      if (done) break
-      const chunk = decoder.decode(value, { stream: true })
-      buffer += chunk
-  
-      let newlineIndex: number
-      while ((newlineIndex = buffer.indexOf('\n')) !== -1) {
-        const line = buffer.slice(0, newlineIndex).trim()
-        buffer = buffer.slice(newlineIndex + 1)
-  
-        if (!line || line.startsWith(':')) continue
-  
-        if (line.startsWith('data:')) {
-          const payload = line.slice(5).trim()
-          if (!payload) continue
-          if (payload === '[DONE]') continue
-  
-          try {
-            const json = JSON.parse(payload)
-  
-            if (json?.event === 'start') {
-              continue
-            }
-            if (json?.event === 'end' || json?.event === 'done') {
-              // server signals end — stop timers
-              clearIdleTimer()
-              continue
-            }
-            if (json?.event === 'error') {
-              throw new Error(json?.message || 'Stream error from server')
-            }
-            if (json?.event === 'ping') {
-              // heartbeat from server; just refresh idle timer
-              lastChunkAt.value = Date.now()
-              armIdleTimer()
-              continue
-            }
-  
-            const content =
-              json?.choices?.[0]?.delta?.content ??
-              json?.choices?.[0]?.message?.content ??
-              (typeof json === 'string' ? json : '')
-  
-            if (content) {
-              if (!gotFirstToken) {
-                gotFirstToken = true
-                state.value.firstTokenAt = Date.now()
-                console.info('[useAgno] first token', {
-                  firstTokenLatencyMs: (state.value.firstTokenAt || 0) - (state.value.startedAt || 0),
-                })
-              }
-              state.value.chunks.push(String(content))
-              state.value.response += String(content)
-              lastChunkAt.value = Date.now()
-              armIdleTimer()
-            }
-  
-            if (json?.model && !state.value.model) {
-              state.value.model = json.model
-            }
-          } catch {
-            // raw text
-            if (!gotFirstToken) {
-              gotFirstToken = true
-              state.value.firstTokenAt = Date.now()
-              console.info('[useAgno] first token (raw)', {
-                firstTokenLatencyMs: (state.value.firstTokenAt || 0) - (state.value.startedAt || 0),
-              })
-            }
-            state.value.chunks.push(payload)
-            state.value.response += payload
-            lastChunkAt.value = Date.now()
-            armIdleTimer()
-          }
-        }
+
+    const onControl = (evt: { event: string; ts?: number; model?: string; message?: string }) => {
+      switch (evt.event) {
+        case 'start':
+          if (evt.model && !state.value.model) state.value.model = evt.model
+          break
+        case 'ping':
+          lastChunkAt.value = Date.now()
+          armIdleTimer()
+          break
+        case 'error':
+          if (evt.message) state.value.error = evt.message
+          break
+        case 'end':
+        case 'done':
+          clearIdleTimer()
+          break
       }
     }
+
+    const onText = (part: string, kind: 'json' | 'raw') => {
+      if (!gotFirstToken) {
+        gotFirstToken = true
+        state.value.firstTokenAt = Date.now()
+        console.info('[useAgno] first token', {
+          kind,
+          firstTokenLatencyMs: (state.value.firstTokenAt || 0) - (state.value.startedAt || 0),
+        })
+      }
+      state.value.chunks.push(part)
+      state.value.response += part
+      lastChunkAt.value = Date.now()
+      armIdleTimer()
+    }
+
+    await sseRequest({
+      url: url.toString(),
+      body,
+      signal: abortController.signal,
+      onControl,
+      onText,
+    })
   
     clearIdleTimer()
     state.value.finishedAt = Date.now()
@@ -256,6 +203,7 @@ export function useAgno(mode: ChatMode = 'json') {
       durationMs: (state.value.finishedAt || 0) - (state.value.startedAt || 0),
     })
     status.value = 'idle'
+    state.value.isStreaming = false
     return state.value.response
   }
 

@@ -7,6 +7,7 @@ import Dashboard from '@/views/Dashboard.vue'
 import Generator from '@/views/Generator.vue'
 import Chat from '@/views/Chat.vue'
 import Tavern from '@/views/Tavern.vue'
+import TavernOptimized from '@/views/TavernOptimized.vue'
 import AdventureFlow from '@/views/AdventureFlow.vue'
 import Campaigns from '@/views/Campaigns.vue'
 import Profile from '@/views/Profile.vue'
@@ -48,6 +49,15 @@ const routes: RouteRecordRaw[] = [
     meta: {
       title: 'Karczma',
       requiresAuth: false,
+    },
+  },
+  {
+    path: '/tavern-optimized',
+    name: 'TavernOptimized',
+    component: TavernOptimized,
+    meta: {
+      title: 'Karczma (Zoptymalizowana)',
+      requiresAuth: true,
     },
   },
   {

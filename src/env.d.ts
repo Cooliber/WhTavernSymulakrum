@@ -8,6 +8,21 @@ declare module '*.vue' {
 }
 
 /**
+ * Vue SFC macro typings to satisfy Volar/TS when using <script setup>
+ * These are ambient declarations only; they don't affect runtime.
+ */
+declare global {
+  function defineProps<T = {}>(): T
+  function defineEmits<T = {}>(): T
+  function withDefaults<T, U>(props: T, defaults: U): T
+
+  // Common helper aliases sometimes referenced by tooling
+  type ComponentProps<T> = T extends (props: infer P) => any ? P : never
+  type EmitFn<T = any> = (event: string, ...args: any[]) => T
+}
+export {}
+
+/**
  * Ambient Vite env typings to fix `import.meta.env` errors during type-check.
  * Aligns with variables declared in .env.example and server usage.
  */

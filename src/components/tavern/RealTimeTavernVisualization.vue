@@ -310,7 +310,7 @@ import { MasterAIOrchestrator } from '@/services/master-ai-orchestrator'
 import WfrpCard from '@/components/ui/WfrpCard.vue'
 import WfrpButton from '@/components/ui/WfrpButton.vue'
 // Lazy-load modal; if file is missing, component won't be resolved/rendered
-const NPCDetailModal = defineAsyncComponent(() => import('./NPCDetailModal.vue'))
+const NPCDetailModal = defineAsyncComponent(() => import('@/components/tavern/NPCDetailModal.vue'))
 import {
   PlayIcon,
   PauseIcon,

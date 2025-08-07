@@ -1,12 +1,13 @@
 // Tavern Session Management Composable
 import { ref, computed } from 'vue'
 import { useSupabase } from './useSupabase'
-import type { 
-  TavernSession, 
-  TavernAtmosphere, 
-  TavernEvent, 
+import type {
+  TavernSession,
+  TavernAtmosphere,
+  TavernEvent,
   TavernConversation,
-  ConversationParticipant 
+  ConversationParticipant,
+  TavernMessage  // ✅ DODANO BRAKUJĄCY IMPORT
 } from '@/types/tavern'
 
 export const useTavernSessions = () => {

@@ -547,10 +547,10 @@ Odpowiedz jako ${npc.name}:`
     speaker: TavernNPC,
     message: string,
     relationship?: any
-  ): string => {
-    const positiveReactions = ['laugh', 'nod', 'interest']
-    const negativeReactions = ['frown', 'shake_head', 'anger']
-    const neutralReactions = ['surprise', 'boredom']
+  ): 'laugh' | 'frown' | 'nod' | 'shake_head' | 'surprise' | 'anger' | 'interest' | 'boredom' => {  // ✅ NAPRAWIONO TYP ZWRACANY
+    const positiveReactions: ('laugh' | 'nod' | 'interest')[] = ['laugh', 'nod', 'interest']  // ✅ NAPRAWIONO TYP
+    const negativeReactions: ('frown' | 'shake_head' | 'anger')[] = ['frown', 'shake_head', 'anger']  // ✅ NAPRAWIONO TYP
+    const neutralReactions: ('surprise' | 'boredom')[] = ['surprise', 'boredom']  // ✅ NAPRAWIONO TYP
 
     // Analyze message sentiment (simple keyword-based)
     const positiveKeywords = ['dobry', 'świetny', 'wspaniały', 'piękny', 'radość']

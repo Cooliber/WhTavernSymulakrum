@@ -10,6 +10,8 @@
  */
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
+// Small utility to build normalized JSON error bodies
+const json = (obj) => JSON.stringify(obj);
 // Prefer server-side secret without VITE_ prefix, fallback for legacy
 const getApiKey = () =>
   (globalThis.Netlify && typeof Netlify.env?.get === 'function'
@@ -21,6 +23,13 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Vary': 'Accept, Origin',
+};
+const sseHeaders = {
+  ...corsHeaders,
+  'Content-Type': 'text/event-stream; charset=utf-8',
+  'Cache-Control': 'no-cache, no-transform',
+  Connection: 'keep-alive',
+  'X-Accel-Buffering': 'no',
 };
 
 const parseJSONSafe = async (req) => {
@@ -67,9 +76,19 @@ const callOpenRouter = async ({
   });
 
   if (!res.ok) {
-    const text = await res.text();
-    const e = new Error(`OpenRouter API error: ${res.status} - ${text}`);
+    // Try parse JSON error if present for better diagnostics
+    let text = '';
+    try {
+      text = await res.text();
+    } catch {}
+    const e = new Error(`OpenRouter API error: ${res.status} - ${text || 'unknown error'}`);
     e.status = res.status;
+    // Surface upstream rate-limit headers if present
+    e.rateLimit = {
+      limit: res.headers.get('x-ratelimit-limit'),
+      remaining: res.headers.get('x-ratelimit-remaining'),
+      reset: res.headers.get('x-ratelimit-reset'),
+    };
     throw e;
   }
 
@@ -163,29 +182,39 @@ export default async (req) => {
       const reader = upstream.body.getReader();
       const decoder = new TextDecoder();
       const encoder = new TextEncoder();
-  
-      const writeSSE = (data) => writer.write(encoder.encode(`data: ${data}\n\n`));
+
+      const writeEvent = (obj) => writer.write(encoder.encode(`data: ${json(obj)}\n\n`));
+      const writeRaw = (data) => writer.write(encoder.encode(`data: ${data}\n\n`));
+
       // Initial event
-      writeSSE(JSON.stringify({ event: 'start' }));
-      // Heartbeat ping every 20s to keep the SSE connection warm
+      writeEvent({ event: 'start', model });
+
+      // Heartbeat ping every 15s to keep the SSE connection warm and reduce idle disconnects
       let pingTimer = setInterval(() => {
-        try {
-          writeSSE(JSON.stringify({ event: 'ping', ts: Date.now() }));
-        } catch {}
-      }, 20000);
+        try { writeEvent({ event: 'ping', ts: Date.now() }); } catch {}
+      }, 15000);
+
       // Client abort handling
       let abortHandler;
       if (typeof req?.signal?.addEventListener === 'function') {
         abortHandler = () => {
-          try { writeSSE(JSON.stringify({ event: 'end', reason: 'client-abort' })); } catch {}
+          try { writeEvent({ event: 'end', reason: 'client-abort' }); } catch {}
           try { clearInterval(pingTimer); } catch {}
           try { writer.close(); } catch {}
         };
         try { req.signal.addEventListener('abort', abortHandler); } catch {}
       }
 
-      let buffer = ''; // Buffer for incomplete lines from OpenRouter
+      // Guard: if upstream closes early without data, inform client
+      if (!upstream.body) {
+        writeEvent({ event: 'error', message: 'Brak strumienia danych z OpenRouter' });
+        writeEvent({ event: 'end' });
+        try { clearInterval(pingTimer); } catch {}
+        try { writer.close(); } catch {}
+        return;
+      }
 
+      let buffer = '';
       try {
         while (true) {
           const { value, done } = await reader.read();
@@ -193,69 +222,65 @@ export default async (req) => {
           const chunk = decoder.decode(value, { stream: true });
           buffer += chunk;
 
-          // Process complete lines from buffer
+          // Handle both \n and \r\n robustly
           let newlineIndex;
           while ((newlineIndex = buffer.indexOf('\n')) !== -1) {
-            const line = buffer.slice(0, newlineIndex).trim();
+            const rawLine = buffer.slice(0, newlineIndex);
             buffer = buffer.slice(newlineIndex + 1);
 
-            // Skip empty lines and SSE comments
+            const line = rawLine.replace(/\r$/, '').trim();
+
             if (!line || line.startsWith(':')) continue;
 
-            // Process SSE data lines from OpenRouter
             if (line.startsWith('data:')) {
               const normalized = line.slice(5).trim();
+              if (!normalized) continue;
               if (normalized === '[DONE]') {
-                writeSSE(JSON.stringify({ event: 'done' }));
-              } else if (normalized) {
-                // Forward the JSON payload as-is
-                writeSSE(normalized);
+                writeEvent({ event: 'done' });
+                continue;
               }
-            } else if (line.trim()) {
-              // Handle non-SSE lines (shouldn't happen with OpenRouter but just in case)
-              writeSSE(line.trim());
+              // Forward as-is if JSON, otherwise wrap as text
+              try {
+                const obj = JSON.parse(normalized);
+                writeRaw(JSON.stringify(obj));
+              } catch {
+                writeEvent({ event: 'chunk', text: normalized });
+              }
+            } else {
+              // Non data-lines; forward as text chunk to avoid silent loss
+              writeEvent({ event: 'chunk', text: line });
             }
           }
         }
       } catch (streamErr) {
-        const errorMessage = streamErr?.message?.includes('aborted')
-          ? 'Połączenie z OpenRouter zostało przerwane'
-          : streamErr?.message?.includes('timeout')
-          ? 'Przekroczono limit czasu odpowiedzi OpenRouter'
-          : streamErr?.message || 'Błąd podczas streaming z OpenRouter';
-
-        console.error('OpenRouter streaming error:', { error: streamErr, model, messages: messages?.length });
-        writeSSE(JSON.stringify({ event: 'error', message: errorMessage }));
+        const msg =
+          streamErr?.name === 'AbortError' ? 'Połączenie przerwane' :
+          streamErr?.message?.includes('timeout') ? 'Przekroczono limit czasu odpowiedzi OpenRouter' :
+          streamErr?.message || 'Błąd podczas strumieniowania z OpenRouter';
+        console.error('OpenRouter streaming error:', { error: streamErr, model, size: messages?.length });
+        writeEvent({ event: 'error', message: msg });
       } finally {
-        try {
-          writeSSE(JSON.stringify({ event: 'end' }));
-        } catch {}
-        if (typeof pingTimer !== 'undefined' && pingTimer) {
-          try {
-            clearInterval(pingTimer);
-          } catch {}
-        }
+        try { writeEvent({ event: 'end' }); } catch {}
+        try { clearInterval(pingTimer); } catch {}
         if (typeof abortHandler === 'function' && typeof req?.signal?.removeEventListener === 'function') {
           try { req.signal.removeEventListener('abort', abortHandler); } catch {}
         }
-        await writer.close();
+        try { await writer.close(); } catch {}
       }
     })();
 
     return new Response(readable, {
       status: 200,
-      headers: {
-        ...corsHeaders,
-        'Content-Type': 'text/event-stream; charset=utf-8',
-        'Cache-Control': 'no-cache, no-transform',
-        Connection: 'keep-alive',
-        'X-Accel-Buffering': 'no', // for proxies
-      },
+      headers: sseHeaders,
     });
   } catch (err) {
     const message = err && typeof err === 'object' && 'message' in err ? err.message : 'Unknown error';
     const status = err && typeof err === 'object' && 'status' in err ? err.status : 500;
-    return new Response(JSON.stringify({ error: 'Agno chat failure', message }), {
+
+    // Normalize upstream rate limit meta if present
+    const meta = (err && typeof err === 'object' && 'rateLimit' in err && err.rateLimit) ? { rateLimit: err.rateLimit } : undefined;
+
+    return new Response(json({ error: 'Agno chat failure', message, ...(meta ? { meta } : {}) }), {
       status: Number(status) || 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

@@ -486,5 +486,7 @@ export const useSupabase = () => {
     ...campaigns,
     ...generations,
     ...realtime,
+    supabase,  // ✅ DODANO BRAKUJĄCY EKSPORT
+    tables,    // ✅ DODANO BRAKUJĄCY EKSPORT
   }
 }

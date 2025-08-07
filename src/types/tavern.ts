@@ -27,7 +27,7 @@ export interface TavernAtmosphere {
 
 export interface TavernEvent {
   id: string
-  type: 'arrival' | 'departure' | 'argument' | 'celebration' | 'news' | 'accident' | 'performance'
+  type: 'arrival' | 'departure' | 'argument' | 'celebration' | 'news' | 'accident' | 'performance' | 'atmosphere_change' | 'mood_change' | 'conversation_start' | 'conversation_end'
   description: string
   participants: string[] // NPC IDs or 'player'
   timestamp: number
@@ -82,10 +82,11 @@ export interface NPCRelationship {
   current_status: 'good' | 'neutral' | 'bad' | 'complicated'
 }
 
-export type NPCMood = 
-  | 'happy' | 'sad' | 'angry' | 'excited' | 'nervous' | 'calm' 
+export type NPCMood =
+  | 'happy' | 'sad' | 'angry' | 'excited' | 'nervous' | 'calm'
   | 'suspicious' | 'friendly' | 'hostile' | 'neutral' | 'drunk'
   | 'tired' | 'energetic' | 'melancholic' | 'boastful' | 'secretive'
+  | 'fearful' | 'bored' | 'mysterious'
 
 export interface NPCGoal {
   id: string
@@ -201,8 +202,10 @@ export interface TriggerCondition {
 
 // Events for real-time updates
 export interface TavernEvent_Update {
-  type: 'npc_join' | 'npc_leave' | 'conversation_start' | 'conversation_end' 
+  type: 'npc_join' | 'npc_leave' | 'conversation_start' | 'conversation_end'
        | 'message_sent' | 'atmosphere_change' | 'event_occurred'
+       | 'session_created' | 'session_updated' | 'session_deleted'  // ✅ DODANO
+       | 'npc_created' | 'npc_updated' | 'npc_deleted'              // ✅ DODANO
   data: any
   timestamp: number
 }

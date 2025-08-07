@@ -148,6 +148,52 @@ export const useKeyboardShortcuts = () => {
       },
       description: 'Zamknij modalne okna',
       category: 'Nawigacja'
+    },
+
+    // Enhanced Tavern shortcuts
+    {
+      key: '1',
+      alt: true,
+      action: () => {
+        // Switch to tavern tab
+        const event = new CustomEvent('tavern-tab-switch', { detail: 'tavern' })
+        document.dispatchEvent(event)
+      },
+      description: 'Przełącz na zakładkę Karczma',
+      category: 'Karczma'
+    },
+    {
+      key: '2',
+      alt: true,
+      action: () => {
+        // Switch to AGI chat tab
+        const event = new CustomEvent('tavern-tab-switch', { detail: 'agi-chat' })
+        document.dispatchEvent(event)
+      },
+      description: 'Przełącz na zakładkę AGI Chat',
+      category: 'Karczma'
+    },
+    {
+      key: '3',
+      alt: true,
+      action: () => {
+        // Switch to trade tab
+        const event = new CustomEvent('tavern-tab-switch', { detail: 'trade' })
+        document.dispatchEvent(event)
+      },
+      description: 'Przełącz na zakładkę Handel',
+      category: 'Karczma'
+    },
+    {
+      key: '4',
+      alt: true,
+      action: () => {
+        // Switch to recruitment tab
+        const event = new CustomEvent('tavern-tab-switch', { detail: 'recruitment' })
+        document.dispatchEvent(event)
+      },
+      description: 'Przełącz na zakładkę Rekrutacja',
+      category: 'Karczma'
     }
   ]
 

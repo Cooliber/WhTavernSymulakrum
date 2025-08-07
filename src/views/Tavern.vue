@@ -569,6 +569,7 @@ import { useI18n } from '@/composables/useI18n'
 import { useAgno } from '@/composables/useAgno'
 import { useSupabase } from '@/composables/useSupabase'
 import { useTavernNotifications } from '@/composables/useTavernNotifications'
+import { useKeyboardShortcuts } from '@/composables/useKeyboardShortcuts'
 import WfrpCard from '@/components/ui/WfrpCard.vue'
 import WfrpButton from '@/components/ui/WfrpButton.vue'
 import WfrpModal from '@/components/ui/WfrpModal.vue'
@@ -584,6 +585,13 @@ const TavernRecruitmentPanel = defineAsyncComponent(() => import('@/components/t
 const TavernChatSystem = defineAsyncComponent(() => import('@/components/tavern/TavernChatSystem.vue'))
 import WfrpLoadingSpinner from '@/components/ui/WfrpLoadingSpinner.vue'
 import WfrpErrorBoundary from '@/components/ui/WfrpErrorBoundary.vue'
+// Enhanced UI Components
+import AnimatedTabs from '@/components/ui/AnimatedTabs.vue'
+import EnhancedNPCCard from '@/components/ui/EnhancedNPCCard.vue'
+import WarhammerSpinner from '@/components/ui/WarhammerSpinner.vue'
+import Tooltip from '@/components/ui/Tooltip.vue'
+import DragDropZone from '@/components/ui/DragDropZone.vue'
+import NotificationSystem from '@/components/ui/NotificationSystem.vue'
 import {
   BuildingStorefrontIcon,
   ChatBubbleLeftRightIcon,
@@ -601,6 +609,7 @@ const { t } = useI18n()
 const { sendMessage } = useAgno('sse')
 const { user } = useSupabase()
 const notifications = useTavernNotifications()
+const { shortcuts } = useKeyboardShortcuts()
 
 // Simplified state for testing
 const isLoading = ref(true)
@@ -638,6 +647,45 @@ const npcMap = computed(() => {
 })
 
 const isEngineRunning = computed(() => engineStatus.value.running)
+
+// Enhanced UI computed properties
+const tavernTabs = computed(() => [
+  {
+    id: 'tavern',
+    label: 'Karczma',
+    icon: BuildingStorefrontIcon,
+    badge: activeNPCs.value.length > 0 ? activeNPCs.value.length.toString() : undefined,
+    tooltip: 'Główna sala karczmy z NPC',
+    ariaLabel: 'Zakładka głównej sali karczmy'
+  },
+  {
+    id: 'conversations',
+    label: 'Rozmowy',
+    icon: ChatBubbleLeftRightIcon,
+    badge: activeConversations.value.length > 0 ? activeConversations.value.length.toString() : undefined,
+    tooltip: 'Aktywne rozmowy między NPC',
+    ariaLabel: 'Zakładka rozmów między NPC'
+  },
+  {
+    id: 'agi-chat',
+    label: 'AGI Chat',
+    icon: SparklesIcon,
+    tooltip: 'Zaawansowany system rozmów z AI',
+    ariaLabel: 'Zakładka zaawansowanego systemu AGI Chat'
+  },
+  {
+    id: 'trade',
+    label: 'Handel',
+    tooltip: 'System handlu i transakcji',
+    ariaLabel: 'Zakładka systemu handlu'
+  },
+  {
+    id: 'recruitment',
+    label: 'Rekrutacja',
+    tooltip: 'Rekrutacja nowych członków drużyny',
+    ariaLabel: 'Zakładka rekrutacji'
+  }
+])
 
 // Helper functions
 const isPlayerInConversation = (conversation: any) => {
@@ -710,6 +758,39 @@ const handleConversationEvent = (event: any) => {
       timestamp: Date.now()
     })
   }
+}
+
+// Keyboard Shortcut Event Handlers
+const handleTabSwitch = (event: CustomEvent) => {
+  const tabId = event.detail
+  if (['tavern', 'conversations', 'agi-chat', 'trade', 'recruitment'].includes(tabId)) {
+    activeTab.value = tabId
+  }
+}
+
+const handleAddNPC = () => {
+  // Trigger NPC generator or add random NPC
+  console.log('Adding new NPC via keyboard shortcut')
+  // You can emit an event or call existing NPC generation logic
+}
+
+const handleRandomEvent = () => {
+  // Trigger random tavern event
+  console.log('Triggering random event via keyboard shortcut')
+  // Call existing random event logic
+}
+
+const handleClearChat = () => {
+  // Clear conversation with confirmation
+  if (confirm('Czy na pewno chcesz wyczyścić rozmowę?')) {
+    console.log('Clearing chat via keyboard shortcut')
+    // Call existing clear chat logic
+  }
+}
+
+const handleTabChange = (newTab: string, previousTab: string) => {
+  console.log(`Tab changed from ${previousTab} to ${newTab}`)
+  // Add any additional logic for tab changes
 }
 
 // Methods
@@ -1894,7 +1975,7 @@ const randomEvents = [
   }
 ]
 
-let eventInterval: NodeJS.Timeout | null = null
+let eventInterval: ReturnType<typeof setInterval> | null = null
 
 const triggerRandomEvent = async () => {
   if (!sessionActive.value || activeNPCs.value.length === 0) return
@@ -2050,6 +2131,12 @@ onMounted(async () => {
     // The tavern engine will handle initialization
     console.log(t('console.tavernViewMounted'))
 
+    // Setup keyboard shortcut event listeners
+    document.addEventListener('tavern-tab-switch', handleTabSwitch)
+    document.addEventListener('tavern-add-npc', handleAddNPC)
+    document.addEventListener('tavern-random-event', handleRandomEvent)
+    document.addEventListener('tavern-clear-chat', handleClearChat)
+
     // Simulate loading time
     await new Promise(resolve => setTimeout(resolve, 1500))
 
@@ -2066,6 +2153,13 @@ onMounted(async () => {
 onUnmounted(() => {
   // The tavern engine handles cleanup automatically
   stopEventSystem()
+
+  // Cleanup keyboard shortcut event listeners
+  document.removeEventListener('tavern-tab-switch', handleTabSwitch)
+  document.removeEventListener('tavern-add-npc', handleAddNPC)
+  document.removeEventListener('tavern-random-event', handleRandomEvent)
+  document.removeEventListener('tavern-clear-chat', handleClearChat)
+
   console.log(t('console.tavernViewUnmounted'))
 })
 </script>
